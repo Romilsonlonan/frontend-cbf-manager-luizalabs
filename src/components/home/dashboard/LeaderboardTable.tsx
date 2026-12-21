@@ -53,7 +53,7 @@ const SortableHeader: React.FC<{
 
   return (
     <TableHead
-      className={styles.sortableHeader}
+      className={`${styles.tableHeadCenter} ${styles.sortableHeader}`}
       onClick={() => onSort(columnKey)}
     >
       <div className={styles.headerContent}>
@@ -81,27 +81,45 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
       (team.name || "").toLowerCase().includes(searchQuery.toLowerCase())
     );
 
+    const dir = sortConfig.direction === "asc" ? 1 : -1;
+    const key = sortConfig.key;
+
     filtered.sort((a, b) => {
+      const diff = Number(a[key] ?? 0) - Number(b[key] ?? 0);
+      if (diff !== 0) return dir * diff;
       if (b.p !== a.p) return b.p - a.p;
       if (b.v !== a.v) return b.v - a.v;
       if (b.sg !== a.sg) return b.sg - a.sg;
-      if (b.gp !== a.gp) return b.gp - a.gp;
       return (a.name || "").localeCompare(b.name || "");
     });
 
     return filtered;
-  }, [searchQuery, data]);
+  }, [searchQuery, data, sortConfig]);
 
   const getPositionClass = (index: number) => {
     const total = sortedAndFilteredTeams.length;
+    if (index === 0) return styles.posFirst;
+    if (index === 1) return styles.posSecond;
+    if (index === 2) return styles.posThird;
     if (index < 4) return styles.libertadores;
     if (index < 6) return styles.preLibertadores;
-    if (index >= total - 4) return styles.relegation;
+    if (total >= 8 && index >= total - 4) return styles.relegation;
     return styles.neutral;
   };
 
+  const getRowClass = (index: number) => {
+    const total = sortedAndFilteredTeams.length;
+    if (index === 0) return `${styles.tableRow} ${styles.rowFirst}`;
+    if (index === 1) return `${styles.tableRow} ${styles.rowSecond}`;
+    if (index === 2) return `${styles.tableRow} ${styles.rowThird}`;
+    if (total >= 8 && index >= total - 4) return `${styles.tableRow} ${styles.rowRelegation}`;
+    return styles.tableRow;
+  };
+
+  const formatSG = (sg: number) => (sg > 0 ? `+${sg}` : `${sg}`);
+
   return (
-    <section>
+    <section className={styles.section}>
       {error && (
         <div className={styles.errorBanner}>
           <span>{error}</span>
@@ -112,20 +130,35 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
       )}
 
       <Card className={styles.leaderboardCard}>
-        <CardHeader>
+        <CardHeader className={styles.cardHeader}>
           <div className={styles.cardHeaderTop}>
-            <CardTitle className={styles.cardTitle}>
-              {HOME_STRINGS.LEADERBOARD_TITLE} ({selectedSeason})
-            </CardTitle>
+            <div className={styles.titleGroup}>
+              <CardTitle className={styles.cardTitle}>
+                {HOME_STRINGS.LEADERBOARD_TITLE} ({selectedSeason})
+              </CardTitle>
+              <CardDescription className={styles.cardDescription}>
+                {HOME_STRINGS.LEADERBOARD_DESCRIPTION}
+              </CardDescription>
+            </div>
 
-            <div className="flex items-center gap-2">
+            <div className={styles.controlsRow}>
+              <div className={styles.searchWrapper}>
+                <Search className={styles.searchIcon} />
+                <Input
+                  placeholder={HOME_STRINGS.SEARCH_PLACEHOLDER}
+                  value={searchQuery}
+                  onChange={(e) => onSearchChange(e.target.value)}
+                  className={styles.searchInput}
+                />
+              </div>
+
               {onSeasonChange && (
                 <select
                   aria-label="Selecionar temporada"
                   value={selectedSeason}
                   onChange={(e) => onSeasonChange(Number(e.target.value))}
                   disabled={isScraping}
-                  className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                  className={styles.seasonSelect}
                 >
                   <option value={2025}>2025</option>
                   <option value={2026}>2026</option>
@@ -138,6 +171,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                 size="sm"
                 onClick={onRefresh}
                 disabled={isScraping}
+                className={styles.refreshButton}
               >
                 {isScraping ? (
                   <LoadingSpinner className={styles.refreshIcon} />
@@ -148,44 +182,30 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
               </Button>
             </div>
           </div>
-
-          <CardDescription className={styles.cardDescription}>
-            {HOME_STRINGS.LEADERBOARD_DESCRIPTION}
-          </CardDescription>
-
-          <div className={styles.searchWrapper}>
-            <Search className={styles.searchIcon} />
-            <Input
-              placeholder={HOME_STRINGS.SEARCH_PLACEHOLDER}
-              value={searchQuery}
-              onChange={(e) => onSearchChange(e.target.value)}
-              className={styles.searchInput}
-            />
-          </div>
         </CardHeader>
 
-        <CardContent>
-          <div className="overflow-x-auto">
+        <CardContent className={styles.cardBody}>
+          <div className={styles.tableWrapper}>
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>#</TableHead>
-                  <TableHead>Time</TableHead>
+                <TableRow className={styles.tableHeaderRow}>
+                  <TableHead className={styles.tableHeadCenter}>#</TableHead>
+                  <TableHead className={styles.tableHead}>Clube</TableHead>
                   <SortableHeader columnKey="p" label="P" onSort={onSort} sortConfig={sortConfig} />
-                  <TableHead>J</TableHead>
+                  <TableHead className={styles.tableHeadCenter}>J</TableHead>
                   <SortableHeader columnKey="v" label="V" onSort={onSort} sortConfig={sortConfig} />
                   <SortableHeader columnKey="e" label="E" onSort={onSort} sortConfig={sortConfig} />
                   <SortableHeader columnKey="d" label="D" onSort={onSort} sortConfig={sortConfig} />
                   <SortableHeader columnKey="gp" label="GP" onSort={onSort} sortConfig={sortConfig} />
                   <SortableHeader columnKey="gc" label="GC" onSort={onSort} sortConfig={sortConfig} />
-                  <TableHead>SG</TableHead>
+                  <TableHead className={styles.tableHeadCenter}>SG</TableHead>
                 </TableRow>
               </TableHeader>
 
               <TableBody>
                 {sortedAndFilteredTeams.map((team, index) => (
-                  <TableRow key={team.name || `team-${index}`}>
-                    <TableCell className={getPositionClass(index)}>
+                  <TableRow key={team.name || `team-${index}`} className={getRowClass(index)}>
+                    <TableCell className={`${styles.positionCell} ${getPositionClass(index)}`}>
                       {index + 1}
                     </TableCell>
 
@@ -198,21 +218,31 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                     </TableCell>
 
                     <TableCell className={styles.pointsCell}>{team.p}</TableCell>
-                    <TableCell>{team.j}</TableCell>
-                    <TableCell>{team.v}</TableCell>
-                    <TableCell>{team.e}</TableCell>
-                    <TableCell>{team.d}</TableCell>
-                    <TableCell>{team.gp}</TableCell>
-                    <TableCell>{team.gc}</TableCell>
-                    <TableCell>{team.sg}</TableCell>
+                    <TableCell className={styles.statCell}>{team.j}</TableCell>
+                    <TableCell className={styles.statCell}>{team.v}</TableCell>
+                    <TableCell className={styles.statCell}>{team.e}</TableCell>
+                    <TableCell className={styles.statCell}>{team.d}</TableCell>
+                    <TableCell className={styles.statCell}>{team.gp}</TableCell>
+                    <TableCell className={styles.statCell}>{team.gc}</TableCell>
+                    <TableCell
+                      className={`${styles.statCell} ${
+                        team.sg > 0
+                          ? styles.sgPositive
+                          : team.sg < 0
+                          ? styles.sgNegative
+                          : ""
+                      }`}
+                    >
+                      {formatSG(team.sg)}
+                    </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
           </div>
-          
-          <div className="mt-8">
-            <h3 className="text-xl font-bold mb-4">{HOME_STRINGS.GLOSSARY_TITLE}</h3>
+
+          <div className={styles.glossarySection}>
+            <h3 className={styles.glossaryTitle}>{HOME_STRINGS.GLOSSARY_TITLE}</h3>
             <div className={styles.glossaryGrid}>
               {GLOSSARY_ITEMS.map((item) => (
                 <div key={item.key} className={styles.glossaryItem}>
