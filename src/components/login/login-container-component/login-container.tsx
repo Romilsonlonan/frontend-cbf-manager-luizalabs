@@ -225,31 +225,20 @@ export function LoginContainer() {
 
       {/* Login View - Presentation Layer */}
       <LoginView
-        // Form state
         email={email}
         senha={senha}
-        mostrarSenha={mostrarSenha}
         carregando={carregando}
-        erro={erro || null}
-        
-        // Forgot password state
-        forgotEmail={forgotEmail}
-        forgotLoading={forgotLoading}
-        forgotError={forgotError || null}
-        forgotMessage={forgotMessage || null}
-        
-        // Form handlers
+        erro={erro}
+        mostrarSenha={mostrarSenha}
         onEmailChange={setEmail}
         onSenhaChange={setSenha}
-        onToggleSenhaVisibility={() => setMostrarSenha((prev) => !prev)}
+        onToggleMostrarSenha={() => setMostrarSenha((prev) => !prev)}
         onSubmit={handleSubmit}
-        
-        // Forgot password handlers
-        onForgotEmailChange={(newEmail: string) => {
-          setForgotEmail(newEmail);
-          setForgotMessage('');
-          setForgotError('');
-        }}
+        forgotEmail={forgotEmail}
+        forgotLoading={forgotLoading}
+        forgotMessage={forgotMessage}
+        forgotError={forgotError}
+        onForgotEmailChange={setForgotEmail}
         onForgotSubmit={handleForgotPassword}
       />
     </>

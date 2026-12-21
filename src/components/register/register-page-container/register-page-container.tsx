@@ -46,6 +46,10 @@ export function RegisterPageContainer() {
       showPassword={showPassword}
       error={error}
       onSelectAccountType={handleSelectAccountType}
+      onBackToSelection={() => {
+        setError('');
+        setAccountType(null);
+      }}
       onTogglePasswordVisibility={() => setShowPassword((prev) => !prev)}
       onSubmit={handleSubmit}
     />
