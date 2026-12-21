@@ -207,7 +207,7 @@ export default function AIAssistantPage() {
       <div
         className="flex-1 flex flex-col rounded-2xl border border-white/12 overflow-hidden shadow-2xl"
         style={{
-          background: 'linear-gradient(160deg, rgba(10,10,22,0.80) 0%, rgba(15,15,38,0.86) 100%)',
+          background: 'linear-gradient(180deg, rgba(16, 26, 36, 0.58) 0%, rgba(11, 19, 27, 0.68) 100%)',
           backdropFilter: 'blur(24px)',
           WebkitBackdropFilter: 'blur(24px)',
         }}
