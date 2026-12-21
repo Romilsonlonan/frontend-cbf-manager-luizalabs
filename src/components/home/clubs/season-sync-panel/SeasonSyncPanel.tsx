@@ -40,7 +40,7 @@ export const SeasonSyncPanel: React.FC<SeasonSyncPanelProps> = ({
         </div>
       </div>
 
-      <div className={styles.grid}>
+      <div className={styles.seasonsGrid}>
         {seasons.map((item) => {
           const badge = getBadge(item.status);
           const isThisSyncing = syncingSeason === item.season;
