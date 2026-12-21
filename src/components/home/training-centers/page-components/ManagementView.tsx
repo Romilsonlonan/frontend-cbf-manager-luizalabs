@@ -7,6 +7,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft, Shield, User } from 'lucide-react';
 import { Athlete, ClubSimpleResponse as Club, Position } from '@/lib/types';
+import { resolveClubImageUrl } from '@/lib/api';
 import { TRAINING_CENTERS_STRINGS } from '@/constants/training-centers.constants';
 import styles from './ManagementView.module.css';
 
@@ -69,12 +70,11 @@ export const ManagementView: React.FC<ManagementViewProps> = ({
               <Card key={`club-${club.id}-${index}`} className={styles.clubCard} onClick={() => onSelectClub(club)}>
                 <CardContent className={styles.clubCardContent}>
                   <div className={styles.shieldWrapper}>
-                    {club.shield_image_url ? (
-                      <Image
-                        src={club.shield_image_url.startsWith('http') ? club.shield_image_url : `http://localhost:8000${club.shield_image_url}`}
+                    {resolveClubImageUrl(club.shield_image_url) ? (
+                      <img
+                        src={resolveClubImageUrl(club.shield_image_url)!}
                         alt={club.name}
-                        fill
-                        className={styles.shieldImage}
+                        className={`h-full w-full object-contain ${styles.shieldImage}`}
                       />
                     ) : (
                       <Shield className={styles.shieldPlaceholder} />
