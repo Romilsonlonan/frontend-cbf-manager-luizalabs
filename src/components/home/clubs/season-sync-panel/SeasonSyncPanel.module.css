@@ -23,7 +23,7 @@
   @apply text-xs text-slate-400;
 }
 
-.grid {
+.seasonsGrid {
   @apply grid grid-cols-1 md:grid-cols-3 gap-3;
 }
 
