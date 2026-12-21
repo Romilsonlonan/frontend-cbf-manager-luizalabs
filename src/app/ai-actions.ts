@@ -1,14 +1,8 @@
 'use server';
 
-import { ChatMistralAI } from "@langchain/mistralai";
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-
-const MISTRAL_API_KEY = process.env.MISTRAL_API_KEY;
-
-const chat = new ChatMistralAI({
-  apiKey: MISTRAL_API_KEY,
-  model: "mistral-large-latest",
-});
+import { mistralClient } from '@/lib/ai-client';
+import { upsertPlanEmbedding, searchSimilarPlans, type SimilarPlan } from '@/lib/embeddings-store';
 
 export async function generateNutritionalPlanAction(athleteData: any, professionalData?: any) {
   try {
@@ -58,16 +52,37 @@ export async function generateNutritionalPlanAction(athleteData: any, profession
       new HumanMessage(userPrompt),
     ];
 
-    const response = await chat.invoke(messages);
+    const response = await mistralClient.invoke(messages);
     
-    // Garantir que o conteúdo seja sempre uma string
     const planContent = typeof response.content === 'string' 
       ? response.content 
       : JSON.stringify(response.content);
+
+    // Persiste embedding para busca futura por similaridade
+    // plan_id provisório baseado em timestamp — será substituído pelo id real ao salvar no banco
+    const provisionalId = Date.now();
+    upsertPlanEmbedding(provisionalId, planContent, athleteData.name).catch(() => {});
 
     return { success: true, plan: planContent };
   } catch (error) {
     console.error('Erro ao gerar plano nutricional com Mistral AI:', error);
     return { success: false, error: 'Falha ao gerar o plano alimentar com Mistral AI. Por favor, tente novamente.' };
+  }
+}
+
+/**
+ * Busca planos nutricionais similares a uma query de texto.
+ * Útil para sugerir planos anteriores ao nutricionista antes de gerar um novo.
+ */
+export async function searchSimilarPlansAction(
+  query: string,
+  topK: number = 3,
+): Promise<{ success: true; results: SimilarPlan[] } | { success: false; error: string }> {
+  try {
+    const results = await searchSimilarPlans(query, topK);
+    return { success: true, results };
+  } catch (error) {
+    console.error('[searchSimilarPlansAction] error:', error);
+    return { success: false, error: 'Erro ao buscar planos similares.' };
   }
 }

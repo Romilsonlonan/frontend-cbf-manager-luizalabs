@@ -74,7 +74,7 @@ export function AthletesPageContent({
       </header>
 
       <main className="w-full max-w-7xl mx-auto px-4 md:px-8 py-8 flex flex-col items-center">
-        <Card className="w-full shadow-lg border-none">
+        <Card className="w-full shadow-lg border-none bg-transparent">
           <CardHeader>
             <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
               <CardTitle className="font-headline text-2xl flex items-center gap-2">

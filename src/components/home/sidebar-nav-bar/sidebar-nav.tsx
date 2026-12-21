@@ -18,6 +18,7 @@ import {
   UsersRound,
   BarChartHorizontal,
   Building2,
+  Sparkles,
 } from "lucide-react";
 import { SidebarLogo } from "./sidebar-logo/sidebar-logo";
 import styles from "./sidebar-nav.module.css";
@@ -86,6 +87,17 @@ export function SidebarNav() {
               <Link href="/home/training-centers">
                 <Building2 />
                 <span>Gerenciar CT</span>
+              </Link>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
+              asChild
+              isActive={pathname.startsWith("/home/ai")}
+            >
+              <Link href="/home/ai">
+                <Sparkles />
+                <span>Assistente IA</span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

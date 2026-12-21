@@ -105,7 +105,7 @@ export function FoulsCardsDashboard({ selectedClub }: FoulsCardsDashboardProps) 
     return (
       <Card className="shadow-lg border-none">
         <CardHeader>
-          <CardTitle className="font-headline text-2xl flex items-center gap-2">
+          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
             {getIcon()}
             {getTitle()}
           </CardTitle>
@@ -121,7 +121,7 @@ export function FoulsCardsDashboard({ selectedClub }: FoulsCardsDashboardProps) 
     return (
       <Card className="shadow-lg border-none">
         <CardHeader>
-          <CardTitle className="font-headline text-2xl flex items-center gap-2">
+          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
             {getIcon()}
             {getTitle()}
           </CardTitle>
@@ -137,7 +137,7 @@ export function FoulsCardsDashboard({ selectedClub }: FoulsCardsDashboardProps) 
     <Card className="shadow-lg border-none">
       <CardHeader>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <CardTitle className="font-headline text-2xl flex items-center gap-2">
+          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
             {getIcon()}
             {getTitle()}
           </CardTitle>
@@ -170,10 +170,10 @@ export function FoulsCardsDashboard({ selectedClub }: FoulsCardsDashboardProps) 
                   bottom: 5,
                 }}
               >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis type="number" />
-                <YAxis dataKey="name" type="category" width={100} />
-                <Tooltip />
+                <CartesianGrid strokeDasharray="3 3" stroke="#555" />
+                <XAxis type="number" tick={{ fill: 'white' }} />
+                <YAxis dataKey="name" type="category" width={100} tick={{ fill: 'white' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#333', border: 'none', color: 'white' }} />
                 <Bar dataKey={statisticFilter} fill="#82ca9d" />
               </BarChart>
             </ResponsiveContainer>
