@@ -1,52 +1,43 @@
 "use client"
 
 import { useState, useEffect, useMemo } from "react"
-import { 
-  ChevronLeft, 
-  ChevronRight, 
-  Plus, 
-  Calendar as CalendarIcon,
+import {
+  ChevronLeft,
+  ChevronRight,
+  Plus,
   Clock,
   MapPin,
   Video,
-  MoreHorizontal,
-  CheckCircle2,
   ClipboardEdit,
-  AlertCircle,
   XCircle,
-  Settings,
   User,
   Briefcase,
   ArrowRight,
   Loader2,
   Check,
-  X
+  X,
+  Calendar,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import Image from "next/image"
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
-import { Badge } from "@/components/ui/badge"
 import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { 
-  format, 
-  addDays, 
-  startOfWeek, 
-  endOfWeek, 
-  eachDayOfInterval, 
-  isSameDay, 
-  addWeeks, 
+import {
+  format,
+  addDays,
+  startOfWeek,
+  endOfWeek,
+  eachDayOfInterval,
+  isSameDay,
+  addWeeks,
   subWeeks,
   startOfMonth,
   endOfMonth,
   isToday,
-  parseISO,
   startOfDay,
-  endOfDay
+  endOfDay,
 } from "date-fns"
 import { ptBR } from "date-fns/locale"
 import { api } from "@/lib/api"
@@ -57,6 +48,7 @@ import { CreateAppointmentModal } from "./CreateAppointmentModal"
 import { AvailabilitySettingsModal } from "./AvailabilitySettingsModal"
 import { LocationSettingsModal } from "./LocationSettingsModal"
 import { ServiceSettingsModal } from "./ServiceSettingsModal"
+import styles from "./AppointmentCalendar.module.css"
 
 interface AppointmentCalendarProps {
   athletes: Athlete[]
@@ -88,23 +80,24 @@ export function AppointmentCalendar({ athletes, clubs }: AppointmentCalendarProp
     if (token) {
       fetchAppointments()
     }
-  }, [token, currentDate])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [token, currentDate, view])
 
   const fetchAppointments = async () => {
     setIsLoading(true)
     try {
-      let start, end;
+      let start, end
       if (view === 'week') {
-        start = startOfWeek(currentDate, { weekStartsOn: 0 });
-        end = endOfWeek(currentDate, { weekStartsOn: 0 });
+        start = startOfWeek(currentDate, { weekStartsOn: 0 })
+        end = endOfWeek(currentDate, { weekStartsOn: 0 })
       } else if (view === 'month') {
-        start = startOfMonth(currentDate);
-        end = endOfMonth(currentDate);
+        start = startOfMonth(currentDate)
+        end = endOfMonth(currentDate)
       } else {
-        start = startOfDay(currentDate);
-        end = endOfDay(currentDate);
+        start = startOfDay(currentDate)
+        end = endOfDay(currentDate)
       }
-      
+
       const data = await api.getAppointments(token!, start.toISOString(), end.toISOString())
       setAppointments(data)
     } catch (error) {
@@ -112,7 +105,7 @@ export function AppointmentCalendar({ athletes, clubs }: AppointmentCalendarProp
       toast({
         title: "Erro",
         description: "Não foi possível carregar as consultas.",
-        variant: "destructive"
+        variant: "destructive",
       })
     } finally {
       setIsLoading(false)
@@ -128,11 +121,11 @@ export function AppointmentCalendar({ athletes, clubs }: AppointmentCalendarProp
         description: `Consulta marcada como ${status === 'confirmed' ? 'confirmada' : 'cancelada'}.`,
       })
       fetchAppointments()
-    } catch (error) {
+    } catch {
       toast({
         title: "Erro",
         description: "Não foi possível atualizar o status.",
-        variant: "destructive"
+        variant: "destructive",
       })
     }
   }
@@ -148,11 +141,11 @@ export function AppointmentCalendar({ athletes, clubs }: AppointmentCalendarProp
         description: "Consulta excluída com sucesso.",
       })
       fetchAppointments()
-    } catch (error) {
+    } catch {
       toast({
         title: "Erro",
         description: "Não foi possível excluir a consulta.",
-        variant: "destructive"
+        variant: "destructive",
       })
     }
   }
@@ -176,277 +169,324 @@ export function AppointmentCalendar({ athletes, clubs }: AppointmentCalendarProp
 
   const goToToday = () => setCurrentDate(new Date())
 
-  const getStatusColor = (status: string) => {
+  const getEventClass = (status: string) => {
     switch (status) {
-      case 'confirmed': return 'bg-green-500/10 text-green-600 border-green-200'
-      case 'pending': return 'bg-yellow-500/10 text-yellow-600 border-yellow-200'
-      case 'canceled': return 'bg-red-500/10 text-red-600 border-red-200'
-      default: return 'bg-muted text-muted-foreground'
+      case 'confirmed':
+        return styles.eventConfirmed
+      case 'pending':
+        return styles.eventPending
+      case 'canceled':
+        return styles.eventCanceled
+      default:
+        return styles.eventDefault
     }
   }
+
+  const resolveAthleteName = (app: any) =>
+    athletes.find((ath) => ath.id === app.athlete_id && ath.position === app.athlete_type)?.name ||
+    athletes.find((ath) => ath.id === app.athlete_id)?.name ||
+    "Atleta"
 
   const nextAppointment = useMemo(() => {
     const now = new Date()
     return appointments
-      .filter(a => new Date(a.start_time) > now && a.status !== 'canceled')
+      .filter((a) => new Date(a.start_time) > now && a.status !== 'canceled')
       .sort((a, b) => new Date(a.start_time).getTime() - new Date(b.start_time).getTime())[0]
   }, [appointments])
 
+  const now = new Date()
+  const showNowLine =
+    weekDays.some((d) => isToday(d)) && now.getHours() >= 8 && now.getHours() <= 20
+  const nowTopPx = (now.getHours() - 8) * 80 + (now.getMinutes() * 80) / 60
+
   return (
-    <div className="flex flex-col lg:flex-row gap-6 h-full min-h-[800px]">
-      {/* Calendário Principal */}
-      <div className="flex-1 flex flex-col bg-card rounded-xl border shadow-sm overflow-hidden">
-        {/* Header do Calendário */}
-        <div className="p-4 border-b flex flex-wrap items-center justify-between gap-4 bg-muted/5">
-          <div className="flex items-center gap-4">
-            <Button 
-              variant="default" 
-              size="sm" 
-              className="gap-2 bg-primary hover:bg-primary/90 text-primary-foreground"
+    <div className={styles.layoutGrid}>
+      {/* Coluna Principal */}
+      <div className={styles.mainColumn}>
+        {/* Toolbar */}
+        <div className={styles.toolbar}>
+          <div className={styles.toolbarLeft}>
+            <h3 className={styles.monthTitle}>
+              {format(currentDate, "MMMM 'de' yyyy", { locale: ptBR })}
+            </h3>
+
+            <div className={styles.navGroup}>
+              <button
+                type="button"
+                onClick={prevPeriod}
+                className={styles.navBtn}
+                aria-label="Período anterior"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <span className={styles.navDivider} />
+              <button type="button" onClick={goToToday} className={styles.navBtn}>
+                Hoje
+              </button>
+              <span className={styles.navDivider} />
+              <button
+                type="button"
+                onClick={nextPeriod}
+                className={styles.navBtn}
+                aria-label="Próximo período"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+            </div>
+          </div>
+
+          <div className={styles.toolbarRight}>
+            <div className={styles.viewSwitcher} role="tablist" aria-label="Visualização da agenda">
+              {(['day', 'week', 'month'] as const).map((v) => (
+                <button
+                  key={v}
+                  type="button"
+                  role="tab"
+                  aria-selected={view === v}
+                  onClick={() => setView(v)}
+                  className={`${styles.viewTab} ${view === v ? styles.viewTabActive : ''}`}
+                >
+                  {v === 'day' ? 'Dia' : v === 'week' ? 'Semana' : 'Mês'}
+                </button>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className={styles.createButton}
               onClick={() => {
                 setSelectedAppointment(null)
                 setIsCreateModalOpen(true)
               }}
             >
               <Plus className="h-4 w-4" />
-              Criar
-            </Button>
-            <h2 className="text-xl font-bold text-primary">
-              {format(currentDate, "MMMM 'de' yyyy", { locale: ptBR })}
-            </h2>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <div className="flex items-center border rounded-md bg-background">
-              <Button variant="ghost" size="icon" onClick={prevPeriod} className="h-8 w-8 rounded-none border-r">
-                <ChevronLeft className="h-4 w-4" />
-              </Button>
-              <Button variant="ghost" size="sm" onClick={goToToday} className="h-8 px-3 rounded-none border-r text-xs font-medium">
-                Hoje
-              </Button>
-              <Button variant="ghost" size="icon" onClick={nextPeriod} className="h-8 w-8 rounded-none">
-                <ChevronRight className="h-4 w-4" />
-              </Button>
-            </div>
-
-            <div className="flex items-center border rounded-md bg-background p-1">
-              {(['day', 'week', 'month'] as const).map((v) => (
-                <Button
-                  key={v}
-                  variant={view === v ? "secondary" : "ghost"}
-                  size="sm"
-                  onClick={() => setView(v)}
-                  className="h-7 px-3 text-xs capitalize"
-                >
-                  {v === 'day' ? 'Dia' : v === 'week' ? 'Semana' : 'Mês'}
-                </Button>
-              ))}
-            </div>
+              Criar Consulta
+            </button>
           </div>
         </div>
 
-        {/* Grade do Calendário (Semanal) */}
-        <div className="flex-1 overflow-auto relative">
-          {isLoading && (
-            <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] z-50 flex items-center justify-center">
-              <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-          )}
-          <div className="min-w-[800px]">
-            {/* Dias da Semana */}
-            <div className="grid grid-cols-8 border-b sticky top-0 bg-card z-10">
-              <div className="p-4 border-r text-center text-xs font-medium text-muted-foreground uppercase tracking-wider bg-muted/10">
-                Horário
-              </div>
-              {weekDays.map((day, i) => (
-                <div 
-                  key={i} 
-                  className={`p-4 text-center border-r last:border-r-0 ${isToday(day) ? 'bg-primary/5' : ''}`}
-                >
-                  <p className="text-xs font-medium text-muted-foreground uppercase mb-1">
-                    {format(day, "eee", { locale: ptBR })}
-                  </p>
-                  <p className={`text-lg font-bold ${isToday(day) ? 'text-primary' : 'text-primary'}`}>
-                    {format(day, "dd/MM")}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* Linhas de Horário */}
-            <div className="relative">
-              {hours.map((hour) => (
-                <div key={hour} className="grid grid-cols-8 border-b group">
-                  <div className="p-4 border-r text-center text-xs font-medium text-muted-foreground bg-muted/5">
-                    {hour.toString().padStart(2, '0')}:00
-                  </div>
-                  {weekDays.map((day, i) => (
-                    <div 
-                      key={i} 
-                      className={`relative h-20 border-r last:border-r-0 group-hover:bg-primary/5 transition-colors ${isToday(day) ? 'bg-primary/5' : ''}`}
-                    >
-                      {/* Renderizar consultas aqui */}
-                      {appointments
-                        .filter(a => {
-                          const start = new Date(a.start_time)
-                          return isSameDay(start, day) && start.getHours() === hour
-                        })
-                        .map((app, idx) => (
-                          <DropdownMenu key={idx}>
-                            <DropdownMenuTrigger asChild>
-                              <div 
-                                className={`absolute inset-1 rounded-md p-2 border text-[10px] leading-tight shadow-sm cursor-pointer hover:scale-[1.02] transition-transform z-20 ${getStatusColor(app.status)}`}
-                              >
-                                <p className="font-bold truncate">
-                                  {athletes.find(ath => ath.id === app.athlete_id && ath.position === app.athlete_type)?.name || "Evento Especial"}
-                                </p>
-                                <p className="opacity-80 text-[9px] font-medium truncate">
-                                  Prof: {app.nutritionist?.name || "N/A"}
-                                </p>
-                                <p className="opacity-80">{app.service?.name}</p>
-                                <div className="mt-1 flex items-center gap-1">
-                                  {app.location?.is_online ? <Video className="h-2 w-2" /> : <MapPin className="h-2 w-2" />}
-                                  <span className="truncate">{app.location?.name}</span>
-                                </div>
-                              </div>
-                            </DropdownMenuTrigger>
-                            <DropdownMenuContent align="start">
-                              <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, 'confirmed')} className="text-green-600">
-                                <Check className="mr-2 h-4 w-4" /> Confirmar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleUpdateStatus(app.id, 'canceled')} className="text-red-600">
-                                <X className="mr-2 h-4 w-4" /> Cancelar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleEditAppointment(app)}>
-                                <ClipboardEdit className="mr-2 h-4 w-4" /> Editar
-                              </DropdownMenuItem>
-                              <DropdownMenuItem onClick={() => handleDeleteAppointment(app.id)} className="text-destructive">
-                                <XCircle className="mr-2 h-4 w-4" /> Excluir
-                              </DropdownMenuItem>
-                            </DropdownMenuContent>
-                          </DropdownMenu>
-                        ))}
-                    </div>
-                  ))}
-                </div>
-              ))}
-              
-              {/* Linha de Tempo Atual */}
-              {isSameDay(currentDate, new Date()) && (
-                <div 
-                  className="absolute left-0 right-0 border-t-2 border-red-400 z-30 pointer-events-none flex items-center"
-                  style={{ 
-                    top: `${((new Date().getHours() - 8) * 80) + (new Date().getMinutes() * 80 / 60) + 80}px` 
-                  }}
-                >
-                  <div className="w-2 h-2 rounded-full bg-red-400 -ml-1" />
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* Painel Lateral */}
-      <div className="w-full lg:w-80 flex flex-col gap-6">
-        {/* Próxima Consulta */}
-        <Card className="border-primary/20 shadow-md overflow-hidden">
-          <CardHeader className="pb-3 bg-primary/5">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-sm font-bold text-primary uppercase tracking-wider">Próxima consulta</CardTitle>
-              <Badge variant="outline" className="bg-yellow-500/10 text-yellow-600 border-yellow-200 text-[10px]">Atrasada</Badge>
-            </div>
-          </CardHeader>
-          <CardContent className="pt-4 space-y-4">
-            {nextAppointment ? (
-              <>
-                <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-full bg-muted flex items-center justify-center overflow-hidden relative">
-                    {(() => {
-                      const athlete = athletes.find(a => a.id === nextAppointment.athlete_id && a.position === nextAppointment.athlete_type);
-                      return athlete?.image_url ? (
-                        <Image src={athlete.image_url} alt={athlete.name || "Atleta"} fill className="object-cover" />
-                      ) : (
-                        <User className="h-6 w-6 text-muted-foreground" />
-                      );
-                    })()}
-                  </div>
-                  <div>
-                    <p className="font-bold text-primary">
-                      {athletes.find(a => a.id === nextAppointment.athlete_id && a.position === nextAppointment.athlete_type)?.name || "Cliente Exemplo"}
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      {format(new Date(nextAppointment.start_time), "d 'de' MMMM | HH:mm", { locale: ptBR })}
-                    </p>
-                  </div>
-                </div>
-                <Button className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold">
-                  Iniciar consulta
-                </Button>
-              </>
-            ) : (
-              <div className="text-center py-4">
-                <p className="text-sm text-muted-foreground">Nenhuma consulta agendada.</p>
+        {/* Grade do Calendário */}
+        <div className={styles.calendarCard}>
+          <div className={styles.calendarScroll}>
+            {isLoading && (
+              <div className={styles.loadingOverlay}>
+                <Loader2 className="h-8 w-8 animate-spin text-emerald-400" />
               </div>
             )}
-          </CardContent>
-        </Card>
 
-        {/* Configurações de Serviço */}
-        <div className="space-y-4">
-          <h3 className="text-sm font-bold text-muted-foreground uppercase tracking-widest px-1">Configurações</h3>
-          
-          <Card 
-            className="cursor-pointer hover:border-primary transition-colors group overflow-hidden border-l-4 border-l-purple-400"
-            onClick={() => setIsAvailabilityModalOpen(true)}
-          >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="p-2 bg-purple-100 rounded-lg text-purple-600">
-                <Clock className="h-5 w-5" />
+            <div className="min-w-[760px]">
+              {/* Cabeçalho dos dias */}
+              <div className={styles.weekHeaderRow}>
+                <div className={styles.hourHeaderCell}>Horário</div>
+                {weekDays.map((day, i) => {
+                  const todayFlag = isToday(day)
+                  return (
+                    <div
+                      key={i}
+                      className={`${styles.dayHeaderCell} ${
+                        todayFlag ? styles.dayHeaderToday : ''
+                      }`}
+                    >
+                      <p className={styles.dayName}>
+                        {format(day, "eeee", { locale: ptBR }).split('-')[0]}
+                      </p>
+                      <p className={styles.dayNumber}>{format(day, "dd/MM")}</p>
+                      {todayFlag && <div className={styles.todayDot} />}
+                    </div>
+                  )
+                })}
               </div>
-              <div className="flex-1">
-                <p className="text-sm font-bold text-primary">Horário de trabalho</p>
-                <p className="text-[10px] text-muted-foreground">Defina sua disponibilidade semanal.</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-            </CardContent>
-          </Card>
 
-          <Card 
-            className="cursor-pointer hover:border-primary transition-colors group overflow-hidden border-l-4 border-l-blue-400"
-            onClick={() => setIsLocationModalOpen(true)}
-          >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="p-2 bg-blue-100 rounded-lg text-blue-600">
-                <MapPin className="h-5 w-5" />
-              </div>
-              <div className="flex-1">
-                <p className="text-sm font-bold text-primary">Locais de consulta</p>
-                <p className="text-[10px] text-muted-foreground">Gerencie endereços e links online.</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-            </CardContent>
-          </Card>
+              {/* Grade de Horários */}
+              <div className="relative">
+                {hours.map((hour) => (
+                  <div key={hour} className={styles.hourRow}>
+                    <div className={styles.hourLabelCell}>
+                      {hour.toString().padStart(2, '0')}:00
+                    </div>
 
-          <Card 
-            className="cursor-pointer hover:border-primary transition-colors group overflow-hidden border-l-4 border-l-amber-400"
-            onClick={() => setIsServiceModalOpen(true)}
-          >
-            <CardContent className="p-4 flex items-center gap-4">
-              <div className="p-2 bg-amber-100 rounded-lg text-amber-600">
-                <Briefcase className="h-5 w-5" />
+                    {weekDays.map((day, i) => (
+                      <div
+                        key={i}
+                        className={`${styles.slotCell} ${
+                          isToday(day) ? styles.slotToday : ''
+                        }`}
+                      >
+                        {appointments
+                          .filter((a) => {
+                            const start = new Date(a.start_time)
+                            return isSameDay(start, day) && start.getHours() === hour
+                          })
+                          .map((app, idx) => (
+                            <DropdownMenu key={app.id ?? idx}>
+                              <DropdownMenuTrigger asChild>
+                                <div className={`${styles.eventCard} ${getEventClass(app.status)}`}>
+                                  <p className={styles.eventTitle}>
+                                    {app.service?.name || 'Consulta'}
+                                  </p>
+                                  <p className={styles.eventSub}>
+                                    {resolveAthleteName(app)}
+                                  </p>
+                                  <div className={styles.eventMeta}>
+                                    {app.location?.is_online ? (
+                                      <Video className="h-2.5 w-2.5 shrink-0" />
+                                    ) : (
+                                      <MapPin className="h-2.5 w-2.5 shrink-0" />
+                                    )}
+                                    <span className="truncate">
+                                      {app.nutritionist?.name || 'Prof.'} · {app.location?.name || 'CT'}
+                                    </span>
+                                  </div>
+                                </div>
+                              </DropdownMenuTrigger>
+                              <DropdownMenuContent align="start">
+                                <DropdownMenuItem
+                                  onClick={() => handleUpdateStatus(app.id, 'confirmed')}
+                                  className="text-emerald-600"
+                                >
+                                  <Check className="mr-2 h-4 w-4" /> Confirmar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleUpdateStatus(app.id, 'canceled')}
+                                  className="text-red-600"
+                                >
+                                  <X className="mr-2 h-4 w-4" /> Cancelar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem onClick={() => handleEditAppointment(app)}>
+                                  <ClipboardEdit className="mr-2 h-4 w-4" /> Editar
+                                </DropdownMenuItem>
+                                <DropdownMenuItem
+                                  onClick={() => handleDeleteAppointment(app.id)}
+                                  className="text-destructive"
+                                >
+                                  <XCircle className="mr-2 h-4 w-4" /> Excluir
+                                </DropdownMenuItem>
+                              </DropdownMenuContent>
+                            </DropdownMenu>
+                          ))}
+                      </div>
+                    ))}
+                  </div>
+                ))}
+
+                {showNowLine && (
+                  <div className={styles.nowLine} style={{ top: `${nowTopPx}px` }}>
+                    <div className={styles.nowDot} />
+                    <span className={styles.nowPill}>{format(now, "HH:mm")}</span>
+                  </div>
+                )}
               </div>
-              <div className="flex-1">
-                <p className="text-sm font-bold text-primary">Seus serviços</p>
-                <p className="text-[10px] text-muted-foreground">Tipos de consulta, preços e durações.</p>
-              </div>
-              <ArrowRight className="h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
-            </CardContent>
-          </Card>
+            </div>
+          </div>
         </div>
       </div>
 
-      <CreateAppointmentModal 
+      {/* Painel Lateral Direito */}
+      <aside className={styles.sideColumn}>
+        {/* Próxima Consulta */}
+        <div className={styles.sideCard}>
+          <p className={styles.sideSectionLabel}>Próxima Consulta</p>
+
+          {nextAppointment ? (
+            <div className={styles.nextInnerCard}>
+              <div className={styles.nextHeader}>
+                <span className={styles.nextTitle}>
+                  {nextAppointment.service?.name || 'Próxima Consulta'}
+                </span>
+                <span className={styles.nextBadge}>Em breve</span>
+              </div>
+
+              <div className="space-y-1.5">
+                <div className={styles.nextDetailRow}>
+                  <User className={styles.nextDetailIcon} />
+                  <span>{resolveAthleteName(nextAppointment)} (Atleta)</span>
+                </div>
+                <div className={styles.nextDetailRow}>
+                  <Briefcase className={styles.nextDetailIcon} />
+                  <span>{nextAppointment.nutritionist?.name || 'Profissional'}</span>
+                </div>
+                <div className={styles.nextDetailRow}>
+                  <Calendar className={styles.nextDetailIcon} />
+                  <span className="capitalize">
+                    {format(new Date(nextAppointment.start_time), "EEEE, dd/MM 'às' HH:mm", {
+                      locale: ptBR,
+                    })}
+                  </span>
+                </div>
+                <div className={styles.nextDetailRow}>
+                  <MapPin className={styles.nextDetailIcon} />
+                  <span>{nextAppointment.location?.name || 'Centro de Treinamento'}</span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                className={styles.nextActionBtn}
+                onClick={() => handleEditAppointment(nextAppointment)}
+              >
+                Ver Detalhes
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          ) : (
+            <p className={styles.emptyNext}>Nenhuma consulta futura agendada.</p>
+          )}
+        </div>
+
+        {/* Configurações */}
+        <div className={styles.sideCard}>
+          <p className={styles.sideSectionLabel}>Configurações</p>
+
+          <div className={styles.settingsList}>
+            <button
+              type="button"
+              className={styles.settingsItem}
+              onClick={() => setIsAvailabilityModalOpen(true)}
+            >
+              <div className={styles.settingsIconBox}>
+                <Clock className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={styles.settingsTitle}>Horário de Trabalho</p>
+                <p className={styles.settingsDesc}>Defina sua disponibilidade e turnos semanais</p>
+              </div>
+              <ChevronRight className={styles.settingsChevron} />
+            </button>
+
+            <button
+              type="button"
+              className={styles.settingsItem}
+              onClick={() => setIsLocationModalOpen(true)}
+            >
+              <div className={styles.settingsIconBox}>
+                <MapPin className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={styles.settingsTitle}>Locais de Consulta</p>
+                <p className={styles.settingsDesc}>Gerencie consultórios, salas e links online</p>
+              </div>
+              <ChevronRight className={styles.settingsChevron} />
+            </button>
+
+            <button
+              type="button"
+              className={styles.settingsItem}
+              onClick={() => setIsServiceModalOpen(true)}
+            >
+              <div className={styles.settingsIconBox}>
+                <Briefcase className="h-4 w-4" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className={styles.settingsTitle}>Seus Serviços</p>
+                <p className={styles.settingsDesc}>Tipos de consulta, especialidades e durações</p>
+              </div>
+              <ChevronRight className={styles.settingsChevron} />
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <CreateAppointmentModal
         isOpen={isCreateModalOpen}
         onClose={() => {
           setIsCreateModalOpen(false)
@@ -458,17 +498,17 @@ export function AppointmentCalendar({ athletes, clubs }: AppointmentCalendarProp
         appointment={selectedAppointment}
       />
 
-      <AvailabilitySettingsModal 
+      <AvailabilitySettingsModal
         isOpen={isAvailabilityModalOpen}
         onClose={() => setIsAvailabilityModalOpen(false)}
       />
 
-      <LocationSettingsModal 
+      <LocationSettingsModal
         isOpen={isLocationModalOpen}
         onClose={() => setIsLocationModalOpen(false)}
       />
 
-      <ServiceSettingsModal 
+      <ServiceSettingsModal
         isOpen={isServiceModalOpen}
         onClose={() => setIsServiceModalOpen(false)}
       />
