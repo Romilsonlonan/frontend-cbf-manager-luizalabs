@@ -333,8 +333,12 @@ export const getClubs = async (token: string, onAuthError?: () => void): Promise
   return response.json();
 };
 
-export const getGoalkeepers = async (token: string | null = null, clubId: number | null = null, nameFilter: string = '', onAuthError?: () => void): Promise<GoalkeeperResponse[]> => {
+export const getGoalkeepers = async (token: string | null = null, clubId: number | null = null, nameFilter: string = '', onAuthError?: () => void, season?: number): Promise<GoalkeeperResponse[]> => {
   let url = new URL(`${API_URL}/goalkeepers/`);
+  url.searchParams.append('limit', '2000');
+  if (season) {
+    url.searchParams.append('season', String(season));
+  }
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
   };
@@ -364,8 +368,12 @@ export const getGoalkeepers = async (token: string | null = null, clubId: number
   return response.json();
 };
 
-export const getFieldPlayers = async (token: string | null = null, clubId: number | null = null, nameFilter: string = '', positionFilter: string = '', onAuthError?: () => void): Promise<FieldPlayerResponse[]> => {
+export const getFieldPlayers = async (token: string | null = null, clubId: number | null = null, nameFilter: string = '', positionFilter: string = '', onAuthError?: () => void, season?: number): Promise<FieldPlayerResponse[]> => {
   let url = new URL(`${API_URL}/field_players/`);
+  url.searchParams.append('limit', '2000');
+  if (season) {
+    url.searchParams.append('season', String(season));
+  }
   const headers: HeadersInit = {
     'Content-Type': 'application/json',
   };
@@ -467,8 +475,12 @@ export const scrapeAthletes = async (clubId: string, url: string, token: string,
   return response.json();
 };
 
-export const scrapeClubPlayers = async (clubId: number, token: string, onAuthError?: () => void) => {
-  const response = await fetch(`${API_URL}/clubs/${clubId}/scrape_players`, {
+export const scrapeClubPlayers = async (clubId: number, token: string, onAuthError?: () => void, season?: number) => {
+  const url = new URL(`${API_URL}/clubs/${clubId}/scrape_players`);
+  if (season) {
+    url.searchParams.set('season', String(season));
+  }
+  const response = await fetch(url.toString(), {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -581,13 +593,16 @@ export const getTopGoalScorers = async (token: string, position?: string, clubId
   return response.json();
 };
 
-export const getTopPlayersByStatistic = async (token: string, statistic: string, clubId?: number, onAuthError?: () => void): Promise<(FieldPlayerResponse | GoalkeeperResponse)[]> => {
+export const getTopPlayersByStatistic = async (token: string, statistic: string, clubId?: number, onAuthError?: () => void, season?: number): Promise<(FieldPlayerResponse | GoalkeeperResponse)[]> => {
   let url = new URL(`${API_URL}/statistics/top_players_by_statistic/`);
   if (statistic) {
     url.searchParams.append('statistic', statistic);
   }
   if (clubId) {
     url.searchParams.append('club_id', clubId.toString());
+  }
+  if (season) {
+    url.searchParams.append('season', String(season));
   }
 
   const response = await fetch(url.toString(), {
@@ -609,13 +624,16 @@ export const getTopPlayersByStatistic = async (token: string, statistic: string,
   return response.json();
 };
 
-export const getTopPlayersByAge = async (token: string, ageFilter: 'oldest' | 'youngest', clubId?: number, onAuthError?: () => void): Promise<(FieldPlayerResponse | GoalkeeperResponse)[]> => {
+export const getTopPlayersByAge = async (token: string, ageFilter: 'oldest' | 'youngest', clubId?: number, onAuthError?: () => void, season?: number): Promise<(FieldPlayerResponse | GoalkeeperResponse)[]> => {
   let url = new URL(`${API_URL}/statistics/top_players_by_age/`);
   if (ageFilter) {
     url.searchParams.append('age_filter', ageFilter);
   }
   if (clubId) {
     url.searchParams.append('club_id', clubId.toString());
+  }
+  if (season) {
+    url.searchParams.append('season', String(season));
   }
 
   const response = await fetch(url.toString(), {
@@ -996,6 +1014,68 @@ export const syncEspnClubs = async (
   if (!response.ok) {
     const errorBody = await response.json().catch(() => ({ detail: 'Erro ao sincronizar clubes da ESPN' }));
     throw new Error(errorBody.detail || 'Erro ao sincronizar clubes da ESPN');
+  }
+  return response.json();
+};
+
+export interface SyncAllPlayersResponse {
+  message: string;
+  clubs_synced: number;
+  new_count: number;
+  updated_count: number;
+  total_count: number;
+  errors: Array<{ club: string; error: string }>;
+}
+
+export const syncAllClubsPlayers = async (
+  season: number = DEFAULT_SEASON,
+  token?: string | null
+): Promise<SyncAllPlayersResponse> => {
+  const url = new URL(`${API_URL}/clubs/sync-all-players`);
+  url.searchParams.set('season', String(season));
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const response = await fetch(url.toString(), {
+    method: 'POST',
+    headers,
+  });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({ detail: 'Erro ao sincronizar atletas' }));
+    throw new Error(errorBody.detail || 'Erro ao sincronizar atletas da ESPN');
+  }
+  return response.json();
+};
+
+export interface SeasonSyncStatusItem {
+  season: number;
+  status: 'completed' | 'current' | 'upcoming' | string;
+  api_url: string;
+  web_url: string;
+  description: string;
+  goalkeepers_count: number;
+  field_players_count: number;
+  total_athletes: number;
+  is_synced: boolean;
+}
+
+export interface SeasonsSyncStatusResponse {
+  clubs_count: number;
+  seasons: SeasonSyncStatusItem[];
+}
+
+export const getSeasonsSyncStatus = async (
+  token?: string | null
+): Promise<SeasonsSyncStatusResponse> => {
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const response = await fetch(`${API_URL}/clubs/seasons-sync-status`, { headers });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({ detail: 'Erro ao consultar status de temporadas' }));
+    throw new Error(errorBody.detail || 'Erro ao consultar status de temporadas');
   }
   return response.json();
 };

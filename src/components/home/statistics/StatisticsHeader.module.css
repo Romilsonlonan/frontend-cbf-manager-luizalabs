@@ -3,7 +3,7 @@
 }
 
 .cardHeader {
-  @apply flex flex-col md:flex-row items-start md:items-center justify-between space-y-4 md:space-y-0 pb-2 px-0;
+  @apply flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 pb-2 px-0;
 }
 
 .titleWrapper {
@@ -11,13 +11,75 @@
 }
 
 .title {
-  @apply text-3xl font-bold text-white;
+  @apply text-2xl sm:text-3xl font-bold text-white tracking-tight;
 }
 
 .description {
-  @apply text-muted-foreground text-white;
+  @apply text-sm text-slate-300/80;
+}
+
+.controlsGroup {
+  @apply flex flex-wrap items-center gap-2.5 w-full lg:w-auto;
 }
 
 .selectTrigger {
-  @apply w-full md:w-[180px];
+  @apply h-10 text-sm text-white min-w-[180px] sm:w-[210px];
+  background: rgba(16, 26, 36, 0.85) !important;
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 0.65rem !important;
+}
+
+.clubOption {
+  @apply flex items-center gap-2;
+}
+
+.clubShield {
+  @apply h-4 w-4 object-contain shrink-0;
+}
+
+.refreshButton {
+  @apply h-10 px-3.5 inline-flex items-center gap-2 text-sm font-medium text-slate-200 transition-all;
+  background: rgba(16, 26, 36, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 0.65rem;
+}
+
+.refreshButton:hover:not(:disabled) {
+  color: #ffffff;
+  background: rgba(16, 185, 129, 0.18);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.refreshButton:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.seasonWrapper {
+  @apply relative inline-flex items-center;
+}
+
+.seasonIcon {
+  @apply absolute left-3 h-4 w-4 text-slate-400 pointer-events-none;
+}
+
+.seasonSelect {
+  height: 2.5rem;
+  padding-left: 2.25rem;
+  padding-right: 1.75rem;
+  border-radius: 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #ffffff;
+  background: rgba(16, 26, 36, 0.85);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  cursor: pointer;
+}
+
+.seasonSelect option {
+  background: #0f1923;
+  color: #f8fafc;
 }

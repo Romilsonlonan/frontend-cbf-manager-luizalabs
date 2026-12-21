@@ -3,27 +3,38 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-} from 'recharts';
 import { useAuth } from '@/context/AuthContext';
 import { api } from '@/lib/api';
 import { FieldPlayerResponse, GoalkeeperResponse, Club } from '@/lib/types';
-import { Goal } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
+import { AthleteAvatar } from './AthleteAvatar';
+import styles from './StatisticsCards.module.css';
 
 type StatisticFilter = 'goals' | 'assists' | 'total_shots' | 'shots_on_goal' | 'goals_conceded' | 'saves';
 
 interface GoalsByAthleteDashboardProps {
   selectedClub: string;
+  selectedSeason?: number;
+  refreshKey?: number;
 }
 
-export function GoalsByAthleteDashboard({ selectedClub }: GoalsByAthleteDashboardProps) {
+function getStatUnit(stat: StatisticFilter, value: number): string {
+  switch (stat) {
+    case 'goals': return value === 1 ? 'gol' : 'gols';
+    case 'assists': return value === 1 ? 'assist.' : 'assists';
+    case 'total_shots': return 'fin.';
+    case 'shots_on_goal': return 'no gol';
+    case 'goals_conceded': return 'GS';
+    case 'saves': return value === 1 ? 'defesa' : 'defesas';
+    default: return '';
+  }
+}
+
+export function GoalsByAthleteDashboard({
+  selectedClub,
+  selectedSeason = 2026,
+  refreshKey = 0,
+}: GoalsByAthleteDashboardProps) {
   const { token, onAuthError } = useAuth();
   const [topPlayers, setTopPlayers] = useState<(FieldPlayerResponse | GoalkeeperResponse)[]>([]);
   const [loading, setLoading] = useState(true);
@@ -36,8 +47,8 @@ export function GoalsByAthleteDashboard({ selectedClub }: GoalsByAthleteDashboar
       try {
         const fetchedClubs = await api.getClubs(token!, onAuthError);
         setClubs(fetchedClubs);
-      } catch (error) {
-        console.error('Error fetching clubs:', error);
+      } catch (err) {
+        console.error('Error fetching clubs:', err);
       }
     };
     if (token) {
@@ -56,112 +67,97 @@ export function GoalsByAthleteDashboard({ selectedClub }: GoalsByAthleteDashboar
     setError(null);
 
     try {
-      const clubId = selectedClub === 'Todos' ? undefined : clubs.find(club => club.name === selectedClub)?.id;
-      const data = await api.getTopPlayersByStatistic(token, statisticFilter, clubId, onAuthError);
+      const clubId = selectedClub === 'Todos' ? undefined : clubs.find((club) => club.name === selectedClub)?.id;
+      const data = await api.getTopPlayersByStatistic(token, statisticFilter, clubId, onAuthError, selectedSeason);
       setTopPlayers(data);
     } catch (err) {
       console.error('Failed to fetch top players by statistic:', err);
-      setError('Failed to load top players.');
+      setError('Falha ao carregar estatísticas por atleta.');
     } finally {
       setLoading(false);
     }
-  }, [token, statisticFilter, selectedClub, clubs, onAuthError]);
+  }, [token, statisticFilter, selectedClub, selectedSeason, refreshKey, clubs, onAuthError]);
 
   useEffect(() => {
     fetchTopPlayers();
   }, [fetchTopPlayers]);
 
-  if (loading) {
-    return (
-      <Card className="shadow-lg border-none">
-        <CardHeader>
-          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
-            <Goal className="h-6 w-6" />
-            Estatísticas por Atleta
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p>Carregando estatísticas...</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  if (error) {
-    return (
-      <Card className="shadow-lg border-none">
-        <CardHeader>
-          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
-            <Goal className="h-6 w-6" />
-            Estatísticas por Atleta
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <p className="text-red-500">{error}</p>
-        </CardContent>
-      </Card>
-    );
-  }
-
-  const getStatLabel = (stat: StatisticFilter) => {
-    switch (stat) {
-      case 'goals': return 'Gols';
-      case 'assists': return 'Assistências';
-      case 'total_shots': return 'Finalizações';
-      case 'shots_on_goal': return 'Chutes a Gol';
-      case 'goals_conceded': return 'Gols Sofridos';
-      case 'saves': return 'Defesas';
-      default: return '';
-    }
-  };
+  const items = topPlayers.slice(0, 7);
+  const maxVal = Math.max(
+    1,
+    ...items.map((p) => Number((p as any)[statisticFilter] ?? 0))
+  );
+  const axisMax = Math.ceil(maxVal / 4) * 4 || 4;
+  const ticks = [0, Math.round(axisMax * 0.25), Math.round(axisMax * 0.5), Math.round(axisMax * 0.75), axisMax];
 
   return (
-    <Card className="shadow-lg border-none">
-      <CardHeader>
-        <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
-            <Goal className="h-6 w-6" />
-            Estatísticas por Atleta
-          </CardTitle>
-          <Select value={statisticFilter} onValueChange={(value: StatisticFilter) => setStatisticFilter(value)}>
-            <SelectTrigger className="w-[180px]">
-              <SelectValue placeholder="Filtrar por Estatística" />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="goals">Total de Gols (G)</SelectItem>
-              <SelectItem value="assists">Assistências (A)</SelectItem>
-              <SelectItem value="total_shots">Finalizações (TC)</SelectItem>
-              <SelectItem value="shots_on_goal">Chutes a Gol (CG)</SelectItem>
-              <SelectItem value="goals_conceded">Gols Sofridos (GS)</SelectItem>
-              <SelectItem value="saves">Defesas (D)</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
+    <Card className={styles.glassCard}>
+      <CardHeader className={styles.cardHeader}>
+        <CardTitle className={styles.cardTitle}>
+          <BarChart3 className={styles.titleIconEmerald} />
+          Estatísticas por Atleta
+        </CardTitle>
+
+        <Select value={statisticFilter} onValueChange={(value: StatisticFilter) => setStatisticFilter(value)}>
+          <SelectTrigger className={`w-[190px] ${styles.darkSelectTrigger}`}>
+            <SelectValue placeholder="Filtrar por Estatística" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="goals">Total de Gols (G)</SelectItem>
+            <SelectItem value="assists">Assistências (A)</SelectItem>
+            <SelectItem value="total_shots">Finalizações (TC)</SelectItem>
+            <SelectItem value="shots_on_goal">Chutes a Gol (CG)</SelectItem>
+            <SelectItem value="goals_conceded">Gols Sofridos (GS)</SelectItem>
+            <SelectItem value="saves">Defesas (D)</SelectItem>
+          </SelectContent>
+        </Select>
       </CardHeader>
-      <CardContent>
-        {topPlayers.length === 0 ? (
-          <p>Nenhum atleta encontrado para a estatística selecionada.</p>
+
+      <CardContent className={styles.cardBody}>
+        {loading ? (
+          <p className={styles.emptyState}>Carregando estatísticas...</p>
+        ) : error ? (
+          <p className={styles.errorState}>{error}</p>
+        ) : items.length === 0 ? (
+          <p className={styles.emptyState}>Nenhum atleta encontrado para a estatística selecionada.</p>
         ) : (
-          <div style={{ width: '100%', height: 300 }}>
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart
-                data={topPlayers.slice(0, 7)}
-                layout="vertical"
-                margin={{
-                  top: 5,
-                  right: 30,
-                  left: 20,
-                  bottom: 5,
-                }}
-              >
-                <CartesianGrid strokeDasharray="3 3" stroke="#555" />
-                <XAxis type="number" tick={{ fill: 'white' }} />
-                <YAxis dataKey="name" type="category" width={100} tick={{ fill: 'white' }} />
-                <Tooltip contentStyle={{ backgroundColor: '#333', border: 'none', color: 'white' }} />
-                <Bar dataKey={statisticFilter} fill="#8884d8" name={getStatLabel(statisticFilter)} />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
+          <>
+            <div className={styles.barList}>
+              {items.map((player) => {
+                const value = Number((player as any)[statisticFilter] ?? 0);
+                const widthPct = Math.max(12, Math.round((value / axisMax) * 100));
+                return (
+                  <div key={`${player.id}-${player.name}`} className={styles.barRow}>
+                    <div className={styles.athleteInfo}>
+                      <AthleteAvatar name={player.name} photoUrl={player.photo_url} />
+                      <span className={styles.athleteName} title={player.name}>
+                        {player.name}
+                      </span>
+                    </div>
+                    <div className={styles.barTrack}>
+                      <div
+                        className={`${styles.barFill} ${styles.barFillGoals}`}
+                        style={{ width: `${widthPct}%` }}
+                      >
+                        <span className={styles.barValueLabel}>
+                          {value} {getStatUnit(statisticFilter, value)}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className={styles.axisRow}>
+              <span />
+              <div className={styles.axisTicks}>
+                {ticks.map((t, i) => (
+                  <span key={`${t}-${i}`}>{t}</span>
+                ))}
+              </div>
+            </div>
+          </>
         )}
       </CardContent>
     </Card>

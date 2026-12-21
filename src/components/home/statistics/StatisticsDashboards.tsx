@@ -9,19 +9,41 @@ import styles from './StatisticsDashboards.module.css';
 
 interface StatisticsDashboardsProps {
   selectedClub: string;
+  selectedSeason: number;
+  refreshKey?: number;
 }
 
-export const StatisticsDashboards: React.FC<StatisticsDashboardsProps> = ({ selectedClub }) => {
+export const StatisticsDashboards: React.FC<StatisticsDashboardsProps> = ({
+  selectedClub,
+  selectedSeason,
+  refreshKey = 0,
+}) => {
   return (
     <div className={styles.dashboardsContainer}>
       <div className={styles.topGrid}>
-        <GoalsByAthleteDashboard selectedClub={selectedClub} />
-        <FoulsCardsDashboard selectedClub={selectedClub} />
+        <GoalsByAthleteDashboard
+          selectedClub={selectedClub}
+          selectedSeason={selectedSeason}
+          refreshKey={refreshKey}
+        />
+        <FoulsCardsDashboard
+          selectedClub={selectedClub}
+          selectedSeason={selectedSeason}
+          refreshKey={refreshKey}
+        />
       </div>
       <div className="mt-8">
-        <NationalityDonutChart selectedClub={selectedClub} />
+        <NationalityDonutChart
+          selectedClub={selectedClub}
+          selectedSeason={selectedSeason}
+          refreshKey={refreshKey}
+        />
       </div>
-      <AgeDashboard selectedClub={selectedClub} />
+      <AgeDashboard
+        selectedClub={selectedClub}
+        selectedSeason={selectedSeason}
+        refreshKey={refreshKey}
+      />
     </div>
   );
 };
