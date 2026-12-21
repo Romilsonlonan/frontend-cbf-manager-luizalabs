@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { AddClubModal } from '@/components/home/clubs/add-club-modal/add-club-modal'
 import { EditClubModal } from '@/components/home/clubs/edit-club-modal/edit-club-modal'
+import { SeasonSyncPanel } from '@/components/home/clubs/season-sync-panel/SeasonSyncPanel'
 import { Plus, Users, Calendar, Trophy, Building, Search, Building2, Pencil, Trash2, RefreshCw } from 'lucide-react'
 import { resolveClubImageUrl } from '@/lib/api'
 import { CLUBS_CONSTANTS } from './constants'
@@ -13,9 +14,12 @@ import styles from './ClubsView.module.css'
 
 export const ClubsView: React.FC<ClubsViewProps> = ({
   clubs,
+  seasonsStatus,
   loading,
   isDeleting,
   isSyncingEspn,
+  isSyncingPlayers,
+  syncingSeason,
   clubModalOpen,
   editModalOpen,
   clubToEdit,
@@ -25,6 +29,7 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
   onDeleteClub,
   onScrapePlayers,
   onSyncAllEspnClubs,
+  onSyncAllPlayers,
   onFetchClubs,
 }) => {
   return (
@@ -35,10 +40,18 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
           <Button
             variant="outline"
             onClick={onSyncAllEspnClubs}
-            disabled={isSyncingEspn}
+            disabled={isSyncingEspn || isSyncingPlayers}
           >
             <RefreshCw className={`mr-2 h-4 w-4 ${isSyncingEspn ? 'animate-spin' : ''}`} />
             {isSyncingEspn ? 'Sincronizando...' : 'Sincronizar Times ESPN'}
+          </Button>
+          <Button
+            variant="outline"
+            onClick={() => onSyncAllPlayers()}
+            disabled={isSyncingPlayers || isSyncingEspn || clubs.length === 0}
+          >
+            <Users className={`mr-2 h-4 w-4 ${isSyncingPlayers ? 'animate-pulse' : ''}`} />
+            {isSyncingPlayers ? 'Importando Atletas...' : 'Sincronizar Atletas'}
           </Button>
           <Button onClick={() => onSetClubModalOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
@@ -46,6 +59,13 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
           </Button>
         </div>
       </div>
+
+      <SeasonSyncPanel
+        seasons={seasonsStatus}
+        syncingSeason={syncingSeason}
+        disabled={isSyncingEspn || clubs.length === 0}
+        onSyncSeason={(season) => onSyncAllPlayers(season)}
+      />
 
       {loading ? (
         <div className={styles.loadingWrapper}>{CLUBS_CONSTANTS.LOADING_MESSAGE}</div>

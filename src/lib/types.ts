@@ -18,6 +18,7 @@ export type Athlete = {
     height?: number;
     weight?: number;
     nationality?: string;
+    photo_url?: string | null;
     games?: number;
     substitute_appearances?: number;
     assists?: number;
@@ -55,6 +56,7 @@ export type Player = {
     height?: number;
     weight?: number;
     nationality?: string;
+    photo_url?: string | null;
     games?: number;
     substitutions?: number;
     saves?: number;
@@ -127,6 +129,7 @@ export interface GoalkeeperResponse {
     height?: number;
     weight?: number;
     nationality?: string;
+    photo_url?: string | null;
     games?: number;
     substitutions?: number;
     saves?: number;
@@ -150,6 +153,7 @@ export interface FieldPlayerResponse {
     height?: number;
     weight?: number;
     nationality?: string;
+    photo_url?: string | null;
     games?: number;
     substitutions?: number;
     goals?: number;
