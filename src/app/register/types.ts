@@ -5,6 +5,7 @@ export interface RegisterViewProps {
   showPassword: boolean;
   error: string;
   onSelectAccountType: (type: AccountType) => void;
+  onBackToSelection: () => void;
   onTogglePasswordVisibility: () => void;
   onSubmit: (event: React.FormEvent<HTMLFormElement>) => Promise<void>;
 }

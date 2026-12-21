@@ -83,7 +83,7 @@ export function AgeDashboard({ selectedClub }: AgeDashboardProps) {
     return (
       <Card className="shadow-lg border-none">
         <CardHeader>
-          <CardTitle className="font-headline text-2xl flex items-center gap-2">
+          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
             <CalendarDays className="h-6 w-6" />
             {getTitle()}
           </CardTitle>
@@ -99,7 +99,7 @@ export function AgeDashboard({ selectedClub }: AgeDashboardProps) {
     return (
       <Card className="shadow-lg border-none">
         <CardHeader>
-          <CardTitle className="font-headline text-2xl flex items-center gap-2">
+          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
             <CalendarDays className="h-6 w-6" />
             {getTitle()}
           </CardTitle>
@@ -115,7 +115,7 @@ export function AgeDashboard({ selectedClub }: AgeDashboardProps) {
     <Card className="shadow-lg border-none">
       <CardHeader>
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-          <CardTitle className="font-headline text-2xl flex items-center gap-2">
+          <CardTitle className="font-headline text-2xl flex items-center gap-2 text-white">
             <CalendarDays className="h-6 w-6" />
             {getTitle()}
           </CardTitle>
@@ -145,12 +145,12 @@ export function AgeDashboard({ selectedClub }: AgeDashboardProps) {
                   bottom: 5,
                 }}
               >
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis />
-                <Tooltip />
-                <Bar dataKey="age" fill="#007bff" /> {/* Blue color for age */}
-                <Line type="monotone" dataKey="age" stroke="#00008B" strokeWidth={2} dot={{ r: 4, fill: '#00008B' }} /> {/* Linha azul escura com bolinhas */}
+                <CartesianGrid strokeDasharray="3 3" stroke="#555" />
+                <XAxis dataKey="name" tick={{ fill: 'white' }} />
+                <YAxis tick={{ fill: 'white' }} />
+                <Tooltip contentStyle={{ backgroundColor: '#333', border: 'none', color: 'white' }} />
+                <Bar dataKey="age" fill="#007bff" />
+                <Line type="monotone" dataKey="age" stroke="#ffffff" strokeWidth={2} dot={{ r: 4, fill: '#ffffff' }} />
               </BarChart>
             </ResponsiveContainer>
           </div>

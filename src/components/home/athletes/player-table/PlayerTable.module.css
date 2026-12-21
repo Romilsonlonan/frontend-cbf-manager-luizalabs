@@ -1,9 +1,10 @@
 .playerTableContainer {
-    @apply relative z-10 p-4 bg-white rounded-md shadow-lg w-full min-h-[700px] border border-blue-300;
+    @apply relative z-10 p-4 rounded-md shadow-lg w-full min-h-[700px] border border-blue-300;
+    background-color: rgba(255, 255, 255, 0.05);
 }
 
 .playerTableTitle {
-    @apply text-lg font-bold text-gray-800 mb-2;
+    @apply text-lg font-bold mb-2 text-white;
 }
 
 .playerTablePlaceholder {
@@ -26,8 +27,9 @@
 }
 
 .playerTable th {
-    @apply bg-gray-100 font-semibold text-gray-700 whitespace-nowrap;
-    /* Header styling, prevent wrapping */
+    @apply font-semibold whitespace-nowrap;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
 }
 
 .playerTable tbody tr:nth-child(odd) {

@@ -80,9 +80,9 @@
     @apply border-border;
   }
   html, body {
-    /* Forçamos o fundo escuro e a imagem com prioridade absoluta */
+    /* Fundo escuro com imagem local do estádio — sem dependência externa */
     background-color: #0b0b0b !important;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('https://i.ibb.co/WwGBp2z/campo.webp') !important;
+    background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('/campolotado.png') !important;
     background-attachment: fixed !important;
     background-size: cover !important;
     background-position: center !important;

@@ -179,3 +179,53 @@ export type TeamStats = {
 };
 
 export type SortKey = keyof Omit<TeamStats, 'name'>;
+// ---------------------------------------------------------------------------
+// Tipos migrados de definitions.ts (fonte unificada de tipos do frontend)
+// ---------------------------------------------------------------------------
+
+/** Categoria de filtro de atletas na tabela de roster */
+export type Category = 'Todos' | 'Goleiros' | 'Defensores' | 'Meio-campistas' | 'Atacantes';
+
+/**
+ * Tipo genérico de jogador usado pelo componente de tabela de roster.
+ * Campos em camelCase para compatibilidade com os dados do scraper ESPN.
+ */
+export type RosterPlayer = {
+  id: number;
+  name: string;
+  jerseyNumber?: number | null;
+  position: string;
+  age: number;
+  height?: number;
+  weight?: number;
+  nationality?: string;
+  games?: number;
+  substitutions?: number;
+  saves?: number;
+  goalsConceded?: number;
+  cleanSheets?: number;
+  goals?: number;
+  assists?: number;
+  tackles?: number;
+  chancesCreated?: number;
+  foulsCommitted?: number;
+  foulsSuffered?: number;
+  yellowCards?: number;
+  redCards?: number;
+  club_id?: number | null;
+  goals_conceded?: number;
+  total_shots?: number;
+  shots_on_goal?: number;
+  fouls_committed?: number;
+  fouls_suffered?: number;
+  yellow_cards?: number;
+  red_cards?: number;
+};
+
+/** Definição de coluna para a tabela de roster */
+export type PlayerStatsColumn = {
+  key: Exclude<keyof RosterPlayer, 'id'>;
+  name: string;
+  isSortable: boolean;
+};
+

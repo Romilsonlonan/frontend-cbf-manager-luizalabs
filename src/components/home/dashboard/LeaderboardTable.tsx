@@ -34,6 +34,8 @@ interface LeaderboardTableProps {
   isScraping: boolean;
   onRefresh: () => void;
   error: string | null;
+  selectedSeason?: number;
+  onSeasonChange?: (season: number) => void;
 }
 
 const SortableHeader: React.FC<{
@@ -71,6 +73,8 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
   isScraping,
   onRefresh,
   error,
+  selectedSeason = 2026,
+  onSeasonChange,
 }) => {
   const sortedAndFilteredTeams = useMemo(() => {
     const filtered = [...data].filter((team) =>
@@ -111,25 +115,41 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
         <CardHeader>
           <div className={styles.cardHeaderTop}>
             <CardTitle className={styles.cardTitle}>
-              {HOME_STRINGS.LEADERBOARD_TITLE}
+              {HOME_STRINGS.LEADERBOARD_TITLE} ({selectedSeason})
             </CardTitle>
 
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={onRefresh}
-              disabled={isScraping}
-            >
-              {isScraping ? (
-                <LoadingSpinner className={styles.refreshIcon} />
-              ) : (
-                <RefreshCcw className={styles.refreshIcon} />
+            <div className="flex items-center gap-2">
+              {onSeasonChange && (
+                <select
+                  aria-label="Selecionar temporada"
+                  value={selectedSeason}
+                  onChange={(e) => onSeasonChange(Number(e.target.value))}
+                  disabled={isScraping}
+                  className="h-9 rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:outline-none focus:ring-1 focus:ring-ring"
+                >
+                  <option value={2025}>2025</option>
+                  <option value={2026}>2026</option>
+                  <option value={2027}>2027</option>
+                </select>
               )}
-              {HOME_STRINGS.REFRESH_BUTTON}
-            </Button>
+
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={onRefresh}
+                disabled={isScraping}
+              >
+                {isScraping ? (
+                  <LoadingSpinner className={styles.refreshIcon} />
+                ) : (
+                  <RefreshCcw className={styles.refreshIcon} />
+                )}
+                {HOME_STRINGS.REFRESH_BUTTON}
+              </Button>
+            </div>
           </div>
 
-          <CardDescription>
+          <CardDescription className={styles.cardDescription}>
             {HOME_STRINGS.LEADERBOARD_DESCRIPTION}
           </CardDescription>
 

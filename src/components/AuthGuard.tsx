@@ -10,7 +10,7 @@ interface AuthGuardProps {
   children: ReactNode;
 }
 
-const publicPaths = ['/login', '/register']; // Paths that don't require authentication
+const publicPaths = ['/login', '/register', '/reset-password', '/pending-approval']; // Paths that don't require authentication
 
 export function AuthGuard({ children }: AuthGuardProps) {
   const { isAuthenticated, loadingUser } = useAuth();

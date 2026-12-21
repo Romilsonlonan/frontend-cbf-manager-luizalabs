@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, useEffect, useCallback } from 'react'
-import { scrapeClubPlayers, getClubs } from '@/lib/api'
+import { API_URL, DEFAULT_SEASON, scrapeClubPlayers, getClubs, syncEspnClubs } from '@/lib/api'
 import { useToast } from '@/hooks/use-toast'
 import { useAuth } from '@/context/AuthContext'
 import { useLoading } from '@/context/LoadingContext'
@@ -27,6 +27,7 @@ export default function ClubsPage() {
   const [editModalOpen, setEditModalOpen] = useState(false)
   const [clubToEdit, setClubToEdit] = useState<Club | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
+  const [isSyncingEspn, setIsSyncingEspn] = useState(false)
   const { toast } = useToast()
   const { token, logout } = useAuth()
   const router = useRouter()
@@ -67,7 +68,7 @@ export default function ClubsPage() {
 
     setIsDeleting(true);
     try {
-      const response = await fetch(`http://localhost:8000/clubs/${clubId}`, {
+      const response = await fetch(`${API_URL}/clubs/${clubId}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -150,6 +151,29 @@ export default function ClubsPage() {
     }
   };
 
+  const handleSyncAllEspnClubs = async () => {
+    setIsSyncingEspn(true)
+    try {
+      const result = await syncEspnClubs(DEFAULT_SEASON, undefined, token)
+      toast({
+        title: 'Clubes sincronizados com a ESPN',
+        description: `Temporada ${result.season}: ${result.created_count} novos, ${result.updated_count} atualizados, ${result.skipped_count} já estavam atualizados.`,
+        variant: 'success',
+        duration: 5000,
+      })
+      await fetchClubs()
+    } catch (error: any) {
+      console.error('Erro ao sincronizar clubes da ESPN:', error)
+      toast({
+        title: CLUBS_CONSTANTS.TOAST_ERROR_TITLE,
+        description: error?.message || 'Falha ao sincronizar clubes da ESPN.',
+        variant: 'destructive',
+      })
+    } finally {
+      setIsSyncingEspn(false)
+    }
+  }
+
   useEffect(() => {
     fetchClubs()
   }, [fetchClubs])
@@ -159,6 +183,7 @@ export default function ClubsPage() {
       clubs={clubs}
       loading={loading}
       isDeleting={isDeleting}
+      isSyncingEspn={isSyncingEspn}
       clubModalOpen={clubModalOpen}
       editModalOpen={editModalOpen}
       clubToEdit={clubToEdit}
@@ -167,6 +192,7 @@ export default function ClubsPage() {
       onSetClubToEdit={setClubToEdit}
       onDeleteClub={handleDeleteClub}
       onScrapePlayers={handleScrapePlayers}
+      onSyncAllEspnClubs={handleSyncAllEspnClubs}
       onFetchClubs={fetchClubs}
     />
   )
