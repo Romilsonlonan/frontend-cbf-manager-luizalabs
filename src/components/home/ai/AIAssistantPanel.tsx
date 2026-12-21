@@ -167,7 +167,7 @@ export function AIAssistantPanel() {
             className="fixed bottom-24 right-6 z-50 w-[360px] max-w-[calc(100vw-1.5rem)] flex flex-col rounded-2xl overflow-hidden shadow-2xl border border-white/15"
             style={{
               background:
-                'linear-gradient(160deg, rgba(10,10,20,0.88) 0%, rgba(15,15,35,0.92) 100%)',
+                'linear-gradient(180deg, rgba(16, 26, 36, 0.58) 0%, rgba(11, 19, 27, 0.68) 100%)',
               backdropFilter: 'blur(24px)',
               WebkitBackdropFilter: 'blur(24px)',
             }}

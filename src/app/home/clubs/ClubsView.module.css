@@ -39,7 +39,11 @@
 }
 
 .clubCard {
-  @apply hover:shadow-lg transition-shadow;
+  @apply hover:shadow-lg transition-all rounded-xl;
+  background: linear-gradient(180deg, rgba(16, 26, 36, 0.58) 0%, rgba(11, 19, 27, 0.68) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .cardContent {
