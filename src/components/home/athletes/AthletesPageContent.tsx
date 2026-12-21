@@ -115,6 +115,8 @@ export function AthletesPageContent({
                       isLoading={loading} 
                       error={error} 
                       columns={goalkeeperColumns}
+                      title="Tabela de Goleiros"
+                      pageSize={20}
                     />
                   </div>
                 )}
@@ -129,6 +131,8 @@ export function AthletesPageContent({
                       isLoading={loading} 
                       error={error} 
                       columns={fieldPlayerColumns}
+                      title="Tabela de Jogadores de Campo"
+                      pageSize={20}
                     />
                   </div>
                 )}
@@ -139,6 +143,8 @@ export function AthletesPageContent({
                 isLoading={loading} 
                 error={error} 
                 columns={goalkeeperColumns}
+                title="Tabela de Goleiros"
+                pageSize={20}
               />
             ) : (
               <PlayerTable 
@@ -146,6 +152,8 @@ export function AthletesPageContent({
                 isLoading={loading} 
                 error={error} 
                 columns={fieldPlayerColumns}
+                title="Tabela de Jogadores de Campo"
+                pageSize={20}
               />
             )}
 
