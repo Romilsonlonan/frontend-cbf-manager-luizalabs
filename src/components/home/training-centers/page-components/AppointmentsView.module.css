@@ -1,19 +1,43 @@
 .appointmentsContainer {
-  @apply w-full;
+  @apply w-full max-w-7xl mx-auto px-2 sm:px-4 pb-8;
 }
 
-.header {
-  @apply relative flex items-center justify-center mb-8;
+.breadcrumbRow {
+  @apply flex items-center gap-2.5 mb-2;
 }
 
 .backButton {
-  @apply absolute left-0;
+  @apply h-8 w-8 rounded-lg inline-flex items-center justify-center text-slate-300 transition-colors;
+  background: rgba(16, 26, 36, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.backButton:hover {
+  color: #ffffff;
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.45);
 }
 
 .backIcon {
-  @apply h-6 w-6;
+  @apply h-4 w-4;
+}
+
+.breadcrumbText {
+  @apply text-xs text-slate-400;
+}
+
+.breadcrumbActive {
+  @apply text-slate-200 font-medium;
+}
+
+.titleRow {
+  @apply flex items-center gap-2.5 mb-5;
+}
+
+.titleIcon {
+  @apply h-6 w-6 text-emerald-400 shrink-0;
 }
 
 .title {
-  @apply font-headline text-4xl font-bold text-primary text-center px-12;
+  @apply text-2xl sm:text-3xl font-bold text-white tracking-tight;
 }
