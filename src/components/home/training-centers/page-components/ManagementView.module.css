@@ -3,11 +3,11 @@
 }
 
 .header {
-  @apply relative flex items-center justify-center mb-12;
+  @apply relative flex items-center justify-center mb-10;
 }
 
 .backButton {
-  @apply absolute left-0;
+  @apply absolute left-0 text-white hover:bg-white/10;
 }
 
 .backIcon {
@@ -15,47 +15,59 @@
 }
 
 .title {
-  @apply font-headline text-4xl font-bold text-white text-center px-12;
+  @apply font-headline text-3xl sm:text-4xl font-bold text-white text-center px-12;
 }
 
 .emptyState {
-  @apply text-center py-12 bg-white/5 rounded-xl border-2 border-dashed border-white/20;
+  @apply text-center py-12 rounded-xl border border-dashed border-white/20;
+  background: linear-gradient(180deg, rgba(16, 26, 36, 0.58) 0%, rgba(11, 19, 27, 0.68) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
 }
 
 .emptyIcon {
-  @apply h-12 w-12 text-white/20 mx-auto mb-4;
+  @apply h-12 w-12 text-white/30 mx-auto mb-4;
 }
 
 .emptyText {
-  @apply text-white/80;
+  @apply text-white/90;
 }
 
 .emptySubtext {
-  @apply text-xs text-muted-foreground/60 mt-2;
+  @apply text-xs text-slate-300/75 mt-2;
 }
 
 .clubsGrid {
-  @apply grid grid-cols-2 md:grid-cols-4 gap-6;
+  @apply grid grid-cols-2 md:grid-cols-4 gap-5;
 }
 
 .clubCard {
-  @apply text-center hover:shadow-lg transition-shadow cursor-pointer;
+  @apply text-center hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer rounded-xl;
+  background: linear-gradient(180deg, rgba(16, 26, 36, 0.58) 0%, rgba(11, 19, 27, 0.68) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+
+.clubCard:hover {
+  border-color: rgba(52, 211, 153, 0.45);
 }
 
 .clubCardContent {
-  @apply p-4 flex flex-col items-center justify-center;
+  @apply p-5 flex flex-col items-center justify-center;
 }
 
 .shieldWrapper {
-  @apply relative w-20 h-20 mb-3 flex items-center justify-center bg-white/10 rounded-full;
+  @apply relative w-20 h-20 mb-3 flex items-center justify-center bg-white/10 rounded-full p-2;
 }
 
 .shieldImage {
-  @apply rounded-full object-cover;
+  @apply rounded-full object-contain;
 }
 
 .shieldPlaceholder {
-  @apply h-10 w-10 text-white/40;
+  @apply h-10 w-10 text-white/50;
 }
 
 .clubName {
@@ -63,43 +75,61 @@
 }
 
 .positionsWrapper {
-  @apply py-8 flex flex-col items-center;
+  @apply py-6 flex flex-col items-center;
 }
 
 .sectionTitle {
-  @apply text-2xl font-semibold mb-10 text-center text-white/70 uppercase tracking-widest;
+  @apply text-xl sm:text-2xl font-semibold mb-8 text-center text-slate-200/85 uppercase tracking-widest;
 }
 
 .positionsGrid {
-  @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 w-full;
+  @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 w-full;
 }
 
 .positionCard {
-  @apply text-center hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 cursor-pointer border-2 border-white/10 hover:border-white bg-black/40 backdrop-blur-sm;
+  @apply text-center hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 cursor-pointer rounded-2xl;
+  background: linear-gradient(180deg, rgba(16, 26, 36, 0.58) 0%, rgba(11, 19, 27, 0.68) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+
+.positionCard:hover {
+  border-color: rgba(52, 211, 153, 0.5);
 }
 
 .positionCardContent {
-  @apply p-12 flex flex-col items-center justify-center;
+  @apply p-10 flex flex-col items-center justify-center;
 }
 
 .positionIconWrapper {
-  @apply p-8 bg-white/10 group-hover:bg-white/20 rounded-full mb-8 transition-all duration-300 group-hover:scale-110;
+  @apply p-7 bg-white/10 rounded-full mb-6 transition-all duration-300;
 }
 
 .positionIcon {
-  @apply h-20 w-20 text-white;
+  @apply h-16 w-16 text-emerald-400;
 }
 
 .positionLabel {
-  @apply font-bold text-2xl text-white group-hover:text-white transition-colors;
+  @apply font-bold text-xl text-white transition-colors;
 }
 
 .athletesGrid {
-  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6;
+  @apply grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5;
 }
 
 .athleteCard {
-  @apply hover:shadow-lg transition-shadow cursor-pointer;
+  @apply hover:shadow-xl hover:-translate-y-1 transition-all duration-200 cursor-pointer rounded-xl;
+  background: linear-gradient(180deg, rgba(16, 26, 36, 0.58) 0%, rgba(11, 19, 27, 0.68) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: #f8fafc;
+}
+
+.athleteCard:hover {
+  border-color: rgba(52, 211, 153, 0.45);
 }
 
 .athleteCardContent {
@@ -111,7 +141,9 @@
 }
 
 .avatarWrapper {
-  @apply relative w-12 h-12 flex items-center justify-center bg-primary/10 rounded-full overflow-hidden;
+  @apply relative w-12 h-12 flex items-center justify-center rounded-full overflow-hidden shrink-0;
+  background: rgba(16, 185, 129, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.35);
 }
 
 .avatarImage {
@@ -119,13 +151,13 @@
 }
 
 .avatarPlaceholder {
-  @apply h-8 w-8 text-primary/40;
+  @apply h-6 w-6 text-emerald-400;
 }
 
 .athleteName {
-  @apply font-semibold;
+  @apply font-semibold text-white;
 }
 
 .athleteMeta {
-  @apply text-sm text-muted-foreground;
+  @apply text-sm text-slate-300;
 }
