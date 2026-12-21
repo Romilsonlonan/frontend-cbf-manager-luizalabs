@@ -125,7 +125,7 @@ export function AddClubAthleteModal({
 
                         {[
                             { id: 'age', label: 'Idade', placeholder: 'Ex: 25', type: 'number', required: true },
-                            { id: 'goals', label: 'Gols (2025)', placeholder: 'Ex: 10', type: 'number', required: true },
+                            { id: 'goals', label: 'Gols (2026)', placeholder: 'Ex: 10', type: 'number', required: true },
                             { id: 'injuries', label: 'Lesões', placeholder: 'Ex: 1', type: 'number' },
                             { id: 'yellowCards', label: 'Cartões Amarelos', placeholder: 'Ex: 5', type: 'number' },
                             { id: 'redCards', label: 'Cartões Vermelhos', placeholder: 'Ex: 1', type: 'number' },

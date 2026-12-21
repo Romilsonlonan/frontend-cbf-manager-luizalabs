@@ -17,6 +17,7 @@ export function useDashboardData() {
   const [dashboardError, setDashboardError] = useState<string | null>(null);
 
   /* ---------- Leaderboard State ---------- */
+  const [selectedSeason, setSelectedSeason] = useState<number>(2026);
   const [searchQuery, setSearchQuery] = useState('');
   const [sortConfig, setSortConfig] = useState<{ key: SortKey; direction: 'asc' | 'desc' }>({
     key: 'p',
@@ -29,15 +30,16 @@ export function useDashboardData() {
   /* ---------- UI State ---------- */
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
 
-  const fetchLeaderboardData = useCallback(async () => {
+  const fetchLeaderboardData = useCallback(async (seasonToFetch?: number) => {
     if (!token) {
       setLeaderboardError(HOME_STRINGS.AUTH_ERROR_LOG);
       return;
     }
+    const targetSeason = seasonToFetch ?? selectedSeason;
     setIsScraping(true);
     setLeaderboardError(null);
     try {
-      const data = await api.scrapeBrasileiraoLeaderboard(token, onAuthError);
+      const data = await api.scrapeBrasileiraoLeaderboard(token, onAuthError, targetSeason);
       setLeaderboardData(data);
     } catch (err) {
       console.error('Failed to scrape leaderboard data:', err);
@@ -45,7 +47,7 @@ export function useDashboardData() {
     } finally {
       setIsScraping(false);
     }
-  }, [token, onAuthError]);
+  }, [token, onAuthError, selectedSeason]);
 
   const fetchDashboardData = useCallback(async () => {
     if (!token) {
@@ -121,15 +123,17 @@ export function useDashboardData() {
     leaderboardError,
     
     // UI State
+    selectedSeason,
     searchQuery,
     sortConfig,
     isPaymentModalOpen,
     
     // Actions
+    setSelectedSeason,
     setSearchQuery,
     setIsPaymentModalOpen,
     handleSort,
-    refreshLeaderboard: fetchLeaderboardData,
+    refreshLeaderboard: () => fetchLeaderboardData(selectedSeason),
     refreshDashboard: fetchDashboardData
   };
 }

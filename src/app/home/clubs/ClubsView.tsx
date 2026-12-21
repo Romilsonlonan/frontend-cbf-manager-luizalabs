@@ -5,7 +5,8 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { AddClubModal } from '@/components/home/clubs/add-club-modal/add-club-modal'
 import { EditClubModal } from '@/components/home/clubs/edit-club-modal/edit-club-modal'
-import { Plus, Users, Calendar, Trophy, Building, Search, Building2, Pencil, Trash2 } from 'lucide-react'
+import { Plus, Users, Calendar, Trophy, Building, Search, Building2, Pencil, Trash2, RefreshCw } from 'lucide-react'
+import { resolveClubImageUrl } from '@/lib/api'
 import { CLUBS_CONSTANTS } from './constants'
 import { ClubsViewProps } from './types'
 import styles from './ClubsView.module.css'
@@ -14,6 +15,7 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
   clubs,
   loading,
   isDeleting,
+  isSyncingEspn,
   clubModalOpen,
   editModalOpen,
   clubToEdit,
@@ -22,6 +24,7 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
   onSetClubToEdit,
   onDeleteClub,
   onScrapePlayers,
+  onSyncAllEspnClubs,
   onFetchClubs,
 }) => {
   return (
@@ -29,6 +32,14 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
       <div className={styles.header}>
         <h1 className={styles.title}>{CLUBS_CONSTANTS.TITLE}</h1>
         <div className={styles.headerActions}>
+          <Button
+            variant="outline"
+            onClick={onSyncAllEspnClubs}
+            disabled={isSyncingEspn}
+          >
+            <RefreshCw className={`mr-2 h-4 w-4 ${isSyncingEspn ? 'animate-spin' : ''}`} />
+            {isSyncingEspn ? 'Sincronizando...' : 'Sincronizar Times ESPN'}
+          </Button>
           <Button onClick={() => onSetClubModalOpen(true)}>
             <Plus className="mr-2 h-4 w-4" />
             {CLUBS_CONSTANTS.ADD_CLUB_BUTTON}
@@ -54,9 +65,9 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
             <Card key={club.id} className={styles.clubCard}>
               <CardContent className={styles.cardContent}>
                 <div className={styles.cardHeader}>
-                  {club.shield_image_url ? (
+                  {resolveClubImageUrl(club.shield_image_url) ? (
                     <img
-                      src={`http://localhost:8000${club.shield_image_url}`}
+                      src={resolveClubImageUrl(club.shield_image_url)!}
                       alt={`Escudo ${club.name}`}
                       className={styles.shieldImage}
                     />

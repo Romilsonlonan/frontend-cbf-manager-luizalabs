@@ -26,9 +26,11 @@ export default function DashboardWithLeaderboardPage() {
     isScraping,
     dashboardError,
     leaderboardError,
+    selectedSeason,
     searchQuery,
     sortConfig,
     isPaymentModalOpen,
+    setSelectedSeason,
     setSearchQuery,
     setIsPaymentModalOpen,
     handleSort,
@@ -80,6 +82,8 @@ export default function DashboardWithLeaderboardPage() {
           isScraping={isScraping}
           onRefresh={refreshLeaderboard}
           error={leaderboardError}
+          selectedSeason={selectedSeason}
+          onSeasonChange={setSelectedSeason}
         />
       </div>
     </DashboardLayout>

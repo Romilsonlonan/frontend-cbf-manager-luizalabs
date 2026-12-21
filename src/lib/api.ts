@@ -1,7 +1,15 @@
 // /home/romilson/Projetos/luizalabs/frontend/cbf_manager/src/lib/api.ts
 import { ClubSimpleResponse, GoalkeeperResponse, FieldPlayerResponse } from './types'; // Import types
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
+
+export const resolveClubImageUrl = (url?: string | null): string | null => {
+  if (!url) return null;
+  if (url.startsWith('http://') || url.startsWith('https://')) {
+    return url;
+  }
+  return `${API_URL}${url}`;
+};
 
 export const register = async (userData: any) => {
   const response = await fetch(`${API_URL}/register`, {
@@ -438,7 +446,7 @@ export const createFieldPlayer = async (fieldPlayerData: any, token: string, clu
 };
 
 export const scrapeAthletes = async (clubId: string, url: string, token: string, onAuthError?: () => void) => {
-  const response = await fetch(`${API_URL}/scrape-athletes/${clubId}?url=${encodeURIComponent(url)}`, {
+  const response = await fetch(`${API_URL}/api/scraper/scrape-athletes/${clubId}?url=${encodeURIComponent(url)}`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -652,7 +660,7 @@ export const getTotalAthletesCount = async (token: string, onAuthError?: () => v
 };
 
 export const getTotalClubsCount = async (token: string, onAuthError?: () => void): Promise<number> => {
-  const url = new URL(`${API_URL}/statistics/total_clubs_count/`);
+  const url = new URL(`${API_URL}/clubs/statistics/total_count/`);
   const response = await fetch(url.toString(), {
     headers: {
       'Content-Type': 'application/json',
@@ -673,8 +681,17 @@ export const getTotalClubsCount = async (token: string, onAuthError?: () => void
   return data.total_count;
 };
 
-export const scrapeBrasileiraoLeaderboard = async (token: string, onAuthError?: () => void): Promise<any[]> => {
+export const SUPPORTED_SEASONS = [2025, 2026, 2027] as const;
+export type SupportedSeason = (typeof SUPPORTED_SEASONS)[number];
+export const DEFAULT_SEASON: SupportedSeason = 2026;
+
+export const scrapeBrasileiraoLeaderboard = async (
+  token: string,
+  onAuthError?: () => void,
+  season: number = DEFAULT_SEASON
+): Promise<any[]> => {
   const url = new URL(`${API_URL}/api/scraper/brasileirao-leaderboard`);
+  url.searchParams.set('season', String(season));
   const response = await fetch(url.toString(), {
     method: 'POST',
     headers: {
@@ -909,6 +926,80 @@ export const createPaymentIntent = async (token: string) => {
   return response.json();
 };
 
+export interface EspnCatalogTeam {
+  espn_id: string;
+  name: string;
+  short_name: string;
+  initials: string;
+  city: string;
+  shield_image_url: string | null;
+  espn_url: string | null;
+  is_registered: boolean;
+  club_id: number | null;
+}
+
+export interface EspnClubsCatalogResponse {
+  season: number;
+  status: string;
+  url: string;
+  web_url: string;
+  total_count: number;
+  registered_count: number;
+  teams: EspnCatalogTeam[];
+}
+
+export interface SyncEspnClubsResponse {
+  message: string;
+  season: number;
+  created_count: number;
+  updated_count: number;
+  skipped_count: number;
+  total_processed: number;
+}
+
+export const getEspnClubsCatalog = async (
+  season: number = DEFAULT_SEASON,
+  token?: string | null
+): Promise<EspnClubsCatalogResponse> => {
+  const url = new URL(`${API_URL}/clubs/espn-catalog`);
+  url.searchParams.set('season', String(season));
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const response = await fetch(url.toString(), { headers });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({ detail: 'Erro ao carregar catálogo ESPN' }));
+    throw new Error(errorBody.detail || 'Erro ao carregar catálogo de clubes da ESPN');
+  }
+  return response.json();
+};
+
+export const syncEspnClubs = async (
+  season: number = DEFAULT_SEASON,
+  espnIds?: string[],
+  token?: string | null
+): Promise<SyncEspnClubsResponse> => {
+  const url = new URL(`${API_URL}/clubs/sync-espn`);
+  url.searchParams.set('season', String(season));
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+  };
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const response = await fetch(url.toString(), {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(espnIds && espnIds.length > 0 ? { espn_ids: espnIds } : {}),
+  });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({ detail: 'Erro ao sincronizar clubes da ESPN' }));
+    throw new Error(errorBody.detail || 'Erro ao sincronizar clubes da ESPN');
+  }
+  return response.json();
+};
+
 export const api = {
   login,
   forgotPassword,
@@ -921,6 +1012,8 @@ export const api = {
   createClub,
   getUsers,
   getClubs,
+  getEspnClubsCatalog,
+  syncEspnClubs,
   getClubDetails,
   getGoalkeepers,
   getFieldPlayers,
