@@ -1,53 +1,97 @@
+/* ============================================================
+   DashboardStats — Dark Stadium Glass KPI Cards
+   ============================================================ */
+
 .section {
-  @apply flex flex-col gap-6;
+  @apply flex flex-col gap-5 w-full;
 }
 
 .header {
-  @apply flex flex-col gap-2;
+  @apply flex flex-col gap-1;
 }
 
 .title {
-  @apply text-3xl font-bold tracking-tight text-white;
+  @apply text-2xl sm:text-3xl font-bold tracking-tight text-white;
+  letter-spacing: -0.02em;
 }
 
 .description {
-  @apply text-white/90;
+  @apply text-sm text-slate-300/80;
 }
 
 .statsGrid {
-  @apply grid gap-6 md:grid-cols-2 lg:grid-cols-4;
-}
-
-.statsGrid > div { /* Aplica estilos diretamente aos cards dentro da grid */
-  @apply h-full min-h-[80px]; /* Altura total e altura mínima para os cards */
-}
-
-.cardHeader {
-  @apply flex flex-row items-center justify-between pb-2;
-}
-
-.cardTitle {
-  @apply text-sm font-medium;
-}
-
-.icon {
-  @apply h-4 w-4 text-white;
-}
-
-.statValue {
-  @apply text-2xl font-bold;
+  @apply grid gap-4 sm:gap-5 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4;
 }
 
 .statCard {
-  @apply relative overflow-hidden transition-transform hover:-translate-y-0.5;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border-radius: 1rem;
+  background: linear-gradient(180deg, rgba(17, 27, 37, 0.84) 0%, rgba(12, 20, 29, 0.9) 100%);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 18px 38px -14px rgba(0, 0, 0, 0.65),
+    0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
+  color: #f8fafc;
+  overflow: hidden;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.aiBadge {
-  @apply flex items-center gap-1 mt-1 mb-1 text-[11px] font-medium;
-  color: hsl(var(--primary));
-  opacity: 0.8;
+.statCard:hover {
+  transform: translateY(-3px);
+  border-color: rgba(52, 211, 153, 0.35);
+  box-shadow:
+    0 22px 44px -12px rgba(0, 0, 0, 0.75),
+    0 0 24px -8px rgba(16, 185, 129, 0.2);
+}
+
+.cardHeader {
+  @apply flex flex-row items-center justify-between pb-1 pt-5 px-5;
+}
+
+.cardTitle {
+  @apply text-sm font-medium text-slate-300;
+}
+
+.iconAmber {
+  @apply h-5 w-5 text-amber-400;
+}
+
+.iconEmerald {
+  @apply h-5 w-5 text-emerald-400;
+}
+
+.cardBody {
+  @apply px-5 pb-5 pt-1 flex flex-col gap-3;
+}
+
+.statValue {
+  @apply text-3xl font-extrabold text-white tracking-tight;
+  font-variant-numeric: tabular-nums;
+}
+
+.statSubtitle {
+  @apply text-xs text-slate-400 -mt-2;
 }
 
 .actionButton {
-  @apply mt-3;
+  width: 100%;
+  height: 2.35rem;
+  border-radius: 0.625rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.actionButton:hover {
+  color: #ffffff;
+  background: rgba(16, 185, 129, 0.2);
+  border-color: rgba(52, 211, 153, 0.45);
 }

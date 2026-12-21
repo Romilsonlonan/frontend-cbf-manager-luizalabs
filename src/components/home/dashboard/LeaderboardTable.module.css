@@ -1,45 +1,123 @@
+/* ============================================================
+   LeaderboardTable — Dark Stadium Glass Standings Table
+   ============================================================ */
+
+.section {
+  @apply w-full;
+}
+
 .errorBanner {
-  @apply bg-destructive/15 text-destructive p-4 rounded-md mb-4 flex items-center justify-between;
+  @apply flex items-center justify-between gap-3 rounded-xl px-4 py-3 mb-4 text-sm;
+  background: rgba(239, 68, 68, 0.16);
+  border: 1px solid rgba(248, 113, 113, 0.4);
+  color: #fca5a5;
 }
 
 .leaderboardCard {
-  @apply shadow-2xl;
+  border-radius: 1.15rem;
+  background: linear-gradient(180deg, rgba(16, 26, 36, 0.88) 0%, rgba(11, 19, 27, 0.94) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  box-shadow:
+    0 24px 55px -16px rgba(0, 0, 0, 0.72),
+    0 1px 0 0 rgba(255, 255, 255, 0.05) inset;
+  color: #f8fafc;
+  overflow: hidden;
+}
+
+.cardHeader {
+  @apply p-5 sm:p-6 pb-4;
 }
 
 .cardHeaderTop {
-  @apply flex flex-col items-start gap-y-2 sm:flex-row sm:items-center sm:justify-between sm:gap-x-4;
+  @apply flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between;
+}
+
+.titleGroup {
+  @apply flex flex-col gap-1;
 }
 
 .cardTitle {
-  @apply text-2xl md:text-3xl font-bold leading-tight whitespace-normal text-white;
+  @apply text-xl sm:text-2xl font-bold leading-tight text-white tracking-tight;
 }
 
 .cardDescription {
-  @apply text-white;
+  @apply text-xs sm:text-sm text-slate-400;
+}
+
+.controlsRow {
+  @apply flex flex-wrap items-center gap-2.5;
 }
 
 .searchWrapper {
-  @apply relative mt-4;
+  @apply relative flex-1 min-w-[180px] sm:flex-initial sm:w-56;
 }
 
 .searchIcon {
-  @apply absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground;
+  @apply absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none;
 }
 
 .searchInput {
-  @apply pl-10;
+  @apply pl-9 h-9 text-sm text-white placeholder:text-slate-400;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 0.55rem;
+}
+
+.searchInput:focus {
+  border-color: rgba(52, 211, 153, 0.55);
+  background: rgba(255, 255, 255, 0.09);
+}
+
+.seasonSelect {
+  height: 2.25rem;
+  padding: 0 0.75rem;
+  border-radius: 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  cursor: pointer;
+}
+
+.seasonSelect option {
+  background: #0f1923;
+  color: #f8fafc;
+}
+
+.refreshButton {
+  height: 2.25rem;
+  border-radius: 0.55rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.refreshButton:hover {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(52, 211, 153, 0.45);
+}
+
+.refreshIcon {
+  @apply mr-1.5 h-3.5 w-3.5;
 }
 
 /* ===========================
-   SCROLL HORIZONTAL DA TABELA
+   TABELA ESCURA
    =========================== */
-
-.tableOuter {
-  @apply relative w-full overflow-hidden;
+.cardBody {
+  @apply px-4 sm:px-6 pb-6 pt-0;
 }
 
 .tableWrapper {
-  @apply w-full overflow-x-auto;
+  @apply w-full overflow-x-auto rounded-xl;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(8, 14, 21, 0.45);
   -webkit-overflow-scrolling: touch;
 }
 
@@ -48,135 +126,147 @@
 }
 
 .tableWrapper::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.25);
+  background: rgba(255, 255, 255, 0.18);
   border-radius: 9999px;
 }
 
-.tableWrapper table {
-  @apply w-full border-collapse whitespace-nowrap;
+.tableHeaderRow {
+  background: rgba(255, 255, 255, 0.05);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-/* ===========================
-   MOBILE
-   =========================== */
-
-@media (max-width: 640px) {
-  .tableWrapper {
-    @apply border border-border rounded-lg;
-  }
-
-  .tableWrapper table {
-    @apply text-sm;
-  }
-
-  .teamCell {
-    @apply gap-2 min-w-[160px];
-  }
-
-  .teamLogo {
-    @apply h-5 w-5;
-  }
-
-  .teamName {
-    @apply text-sm;
-  }
+.tableHead {
+  @apply text-xs font-semibold uppercase tracking-wider text-slate-400 py-3;
 }
 
-/* ===========================
-   INDICADOR DE SCROLL
-   =========================== */
-
-.scrollIndicator {
-  @apply sm:hidden text-center text-xs text-muted-foreground mt-2 animate-pulse;
+.tableHeadCenter {
+  @apply text-xs font-semibold uppercase tracking-wider text-slate-400 text-center py-3;
 }
-
-.scrollIndicator::before {
-  content: "← Arraste a tabela para o lado →";
-}
-
-/* ===========================
-   HEADER ORDENÁVEL
-   =========================== */
 
 .sortableHeader {
-  @apply cursor-pointer select-none hover:bg-muted/50 transition-colors;
+  @apply cursor-pointer select-none transition-colors hover:text-white;
 }
 
 .headerContent {
-  @apply flex items-center gap-2;
+  @apply inline-flex items-center justify-center gap-1;
 }
 
 .sortIcon {
-  @apply h-4 w-4;
+  @apply h-3.5 w-3.5 opacity-70;
 }
 
-/* ===========================
-   CÉLULAS DA TABELA
-   =========================== */
-
-.teamCell {
-  @apply flex items-center gap-3 min-w-[180px];
+.tableRow {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  transition: background-color 0.15s ease;
 }
 
-.teamLogo {
-  @apply h-6 w-6;
+.tableRow:hover {
+  background: rgba(255, 255, 255, 0.05);
 }
 
-.teamName {
-  @apply font-semibold;
+.rowFirst {
+  background: linear-gradient(90deg, rgba(56, 189, 248, 0.14) 0%, rgba(56, 189, 248, 0.03) 65%, transparent 100%);
 }
 
-.pointsCell {
-  @apply font-bold text-center min-w-[60px];
+.rowSecond {
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.15) 0%, rgba(16, 185, 129, 0.03) 65%, transparent 100%);
 }
 
-/* ===========================
-   FAIXAS DE CLASSIFICAÇÃO
-   =========================== */
+.rowThird {
+  background: linear-gradient(90deg, rgba(245, 158, 11, 0.15) 0%, rgba(245, 158, 11, 0.03) 65%, transparent 100%);
+}
+
+.rowRelegation {
+  background: linear-gradient(90deg, rgba(239, 68, 68, 0.1) 0%, transparent 55%);
+}
+
+.positionCell {
+  @apply font-semibold text-sm text-slate-300 text-center w-12;
+  font-variant-numeric: tabular-nums;
+}
+
+.posFirst {
+  border-left: 3px solid #38bdf8;
+  color: #7dd3fc;
+}
+
+.posSecond {
+  border-left: 3px solid #10b981;
+  color: #6ee7b7;
+}
+
+.posThird {
+  border-left: 3px solid #f59e0b;
+  color: #fcd34d;
+}
 
 .libertadores {
-  @apply border-l-4 border-chart-2;
+  border-left: 3px solid #38bdf8;
 }
 
 .preLibertadores {
-  @apply border-l-4 border-chart-4;
+  border-left: 3px solid #34d399;
 }
 
 .relegation {
-  @apply border-l-4 border-destructive;
+  border-left: 3px solid #ef4444;
+  color: #fca5a5;
 }
 
 .neutral {
-  @apply border-l-4 border-transparent;
+  border-left: 3px solid transparent;
 }
 
-/* ===========================
-   BOTÕES / ÍCONES
-   =========================== */
+.teamCell {
+  @apply flex items-center gap-3 min-w-[180px] py-3;
+}
 
-.refreshIcon {
-  @apply mr-2 h-4 w-4;
+.teamLogo {
+  @apply h-6 w-6 object-contain shrink-0;
+}
+
+.teamName {
+  @apply font-semibold text-sm text-slate-100;
+}
+
+.pointsCell {
+  @apply font-bold text-sm text-white text-center;
+  font-variant-numeric: tabular-nums;
+}
+
+.statCell {
+  @apply text-sm text-slate-300 text-center;
+  font-variant-numeric: tabular-nums;
+}
+
+.sgPositive {
+  @apply text-emerald-400 font-medium;
+}
+
+.sgNegative {
+  @apply text-rose-400 font-medium;
 }
 
 /* ===========================
    GLOSSÁRIO
    =========================== */
-
-
-.glossaryGrid {
-  @apply flex flex-row gap-x-4 text-sm text-muted-foreground overflow-x-auto whitespace-nowrap;
+.glossarySection {
+  @apply mt-6 pt-5;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 }
 
-@media (min-width: 640px) { /* sm breakpoint */
-  .glossaryGrid {
-    @apply grid grid-cols-3 gap-y-3;
-  }
+.glossaryTitle {
+  @apply text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3;
+}
+
+.glossaryGrid {
+  @apply flex flex-wrap gap-x-5 gap-y-2 text-xs text-slate-400;
 }
 
 .glossaryItem {
-  @apply flex items-center gap-2 flex-shrink-0;
+  @apply inline-flex items-center gap-1.5;
 }
 
 .glossaryKey {
-  @apply font-bold text-foreground min-w-[35px];
+  @apply font-bold text-emerald-400;
 }
