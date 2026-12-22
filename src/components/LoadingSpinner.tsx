@@ -10,16 +10,17 @@ interface LoadingSpinnerProps {
 
 export function LoadingSpinner({ className }: LoadingSpinnerProps) {
   return (
-    <div className={cn("flex items-center p-4 rounded-lg bg-transparent shadow-none", className)}>
+    <div className={cn("flex items-center gap-3 p-2 rounded-lg bg-transparent shadow-none", className)}>
       <Image
-        src="https://i.ibb.co/0yBYM9HS/bola.png"
+        src="/bola.png"
         alt="Loading Spinner"
-        width={60}
-        height={60}
-        className="animate-spin"
-        style={{ objectFit: 'contain', width: 'auto', height: 'auto' }}
+        width={44}
+        height={44}
+        loading="eager"
+        unoptimized
+        className="h-11 w-11 shrink-0 animate-spin object-contain"
       />
-      <p className="ml-3 text-lg font-semibold text-white">Aguarde ...</p>
+      <p className="text-sm font-medium text-white">Aguarde ...</p>
     </div>
   );
 }

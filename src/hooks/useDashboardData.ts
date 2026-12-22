@@ -1,13 +1,43 @@
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/context/AuthContext';
-import { useLoading } from '@/context/LoadingContext';
 import { api } from '@/lib/api';
 import type { TeamStats, SortKey } from '@/lib/types';
 import { HOME_STRINGS } from '@/constants/home.constants';
 
+const LEADERBOARD_CACHE_TTL = 5 * 60 * 1000;
+const LEADERBOARD_CACHE_PREFIX = 'leaderboardCache';
+
+const getLeaderboardCacheKey = (season: number) =>
+  `${LEADERBOARD_CACHE_PREFIX}:${season}`;
+
+const readLeaderboardCache = (season: number): TeamStats[] | null => {
+  try {
+    const raw = localStorage.getItem(getLeaderboardCacheKey(season));
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed?.data)) return null;
+    if (!parsed?.timestamp || Date.now() - parsed.timestamp > LEADERBOARD_CACHE_TTL) {
+      return null;
+    }
+    return parsed.data as TeamStats[];
+  } catch {
+    return null;
+  }
+};
+
+const writeLeaderboardCache = (season: number, data: TeamStats[]) => {
+  try {
+    localStorage.setItem(
+      getLeaderboardCacheKey(season),
+      JSON.stringify({ timestamp: Date.now(), data })
+    );
+  } catch {
+    // Ignore storage errors (e.g. quota/private mode)
+  }
+};
+
 export function useDashboardData() {
   const { token, onAuthError } = useAuth();
-  const { startLoading, stopLoading } = useLoading();
 
   /* ---------- Stats State ---------- */
   const [totalAthletes, setTotalAthletes] = useState<number | null>(null);
@@ -30,17 +60,29 @@ export function useDashboardData() {
   /* ---------- UI State ---------- */
   const [isPaymentModalOpen, setIsPaymentModalOpen] = useState(false);
 
-  const fetchLeaderboardData = useCallback(async (seasonToFetch?: number) => {
+  const fetchLeaderboardData = useCallback(async (seasonToFetch?: number, force = false) => {
     if (!token) {
       setLeaderboardError(HOME_STRINGS.AUTH_ERROR_LOG);
       return;
     }
     const targetSeason = seasonToFetch ?? selectedSeason;
+
+    if (!force) {
+      const cached = readLeaderboardCache(targetSeason);
+      if (cached) {
+        setLeaderboardData(cached);
+        setLeaderboardError(null);
+        setIsScraping(false);
+        return;
+      }
+    }
+
     setIsScraping(true);
     setLeaderboardError(null);
     try {
       const data = await api.scrapeBrasileiraoLeaderboard(token, onAuthError, targetSeason);
       setLeaderboardData(data);
+      writeLeaderboardCache(targetSeason, data);
     } catch (err) {
       console.error('Failed to scrape leaderboard data:', err);
       setLeaderboardError(HOME_STRINGS.ERROR_LEADERBOARD);
@@ -58,14 +100,13 @@ export function useDashboardData() {
 
     try {
       setLoading(true);
-      startLoading();
-      const [athletesCount, clubsCount] = await Promise.all([
-        api.getTotalAthletesCount(token, onAuthError),
-        api.getTotalClubsCount(token, onAuthError)
-      ]);
-
+      setDashboardError(null);
       const today = new Date().toISOString().split('T')[0];
-      const appointments = await api.getAppointments(token, today, today);
+      const [athletesCount, clubsCount, appointments] = await Promise.all([
+        api.getTotalAthletesCount(token, onAuthError),
+        api.getTotalClubsCount(token, onAuthError),
+        api.getAppointments(token, today, today)
+      ]);
 
       setTotalAthletes(athletesCount);
       setTotalClubs(clubsCount);
@@ -75,14 +116,16 @@ export function useDashboardData() {
       setDashboardError(HOME_STRINGS.ERROR_DASHBOARD);
     } finally {
       setLoading(false);
-      stopLoading();
     }
-  }, [token, onAuthError, startLoading, stopLoading]);
+  }, [token, onAuthError]);
 
   useEffect(() => {
     fetchDashboardData();
+  }, [fetchDashboardData]);
+
+  useEffect(() => {
     fetchLeaderboardData();
-  }, [fetchDashboardData, fetchLeaderboardData]);
+  }, [fetchLeaderboardData]);
 
   const handleSort = (key: SortKey) => {
     let direction: 'asc' | 'desc' = 'desc';
@@ -133,7 +176,7 @@ export function useDashboardData() {
     setSearchQuery,
     setIsPaymentModalOpen,
     handleSort,
-    refreshLeaderboard: () => fetchLeaderboardData(selectedSeason),
+    refreshLeaderboard: () => fetchLeaderboardData(selectedSeason, true),
     refreshDashboard: fetchDashboardData
   };
 }

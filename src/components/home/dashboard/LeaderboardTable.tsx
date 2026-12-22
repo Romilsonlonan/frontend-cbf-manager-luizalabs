@@ -19,7 +19,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Search, RefreshCcw, ArrowUpDown, ArrowUp, ArrowDown } from "lucide-react";
-import { LoadingSpinner } from "@/components/LoadingSpinner";
 import { TeamLogo } from "@/components/icons/team-logos";
 import { TeamStats, SortKey } from "@/lib/types";
 import { HOME_STRINGS, GLOSSARY_ITEMS } from "@/constants/home.constants";
@@ -173,11 +172,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                 disabled={isScraping}
                 className={styles.refreshButton}
               >
-                {isScraping ? (
-                  <LoadingSpinner className={styles.refreshIcon} />
-                ) : (
-                  <RefreshCcw className={styles.refreshIcon} />
-                )}
+                <RefreshCcw className={`${styles.refreshIcon} ${isScraping ? "animate-spin" : ""}`} />
                 {HOME_STRINGS.REFRESH_BUTTON}
               </Button>
             </div>

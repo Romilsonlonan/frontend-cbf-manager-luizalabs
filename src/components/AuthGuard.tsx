@@ -34,7 +34,7 @@ export function AuthGuard({ children }: AuthGuardProps) {
   // Se estiver carregando o usuário, exibe um spinner de carregamento para evitar flash branco
   if (loadingUser) {
     return (
-      <div className="fixed inset-0 flex items-center justify-center bg-background">
+      <div className="fixed inset-0 flex items-center justify-center bg-black/30 backdrop-blur-[2px]">
         <LoadingSpinner />
       </div>
     );

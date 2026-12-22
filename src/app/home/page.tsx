@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { LoadingSpinner } from '@/components/LoadingSpinner';
 import { DashboardStats } from '@/components/home/dashboard/DashboardStats';
 import { LeaderboardTable } from '@/components/home/dashboard/LeaderboardTable';
 import { DashboardLayout } from '@/components/home/dashboard/DashboardLayout';
@@ -22,7 +21,6 @@ export default function DashboardWithLeaderboardPage() {
     totalClubs,
     totalAppointmentsToday,
     sortedAndFilteredTeams,
-    loading,
     isScraping,
     dashboardError,
     leaderboardError,
@@ -37,14 +35,6 @@ export default function DashboardWithLeaderboardPage() {
     refreshLeaderboard,
     refreshDashboard
   } = useDashboardData();
-
-  if (loading) {
-    return (
-      <div className="grid place-items-center h-64">
-        <LoadingSpinner />
-      </div>
-    );
-  }
 
   if (dashboardError) {
     return <p className="text-red-500 p-10">{dashboardError}</p>;

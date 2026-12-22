@@ -119,11 +119,6 @@ export function LoginContainer() {
       if (data && data.access_token) {
         console.log('LoginPage: Login successful, updating auth context');
         authLogin(data.access_token);
-        startLoading();
-        setTimeout(() => {
-          console.log('LoginPage: Forcing redirect to /home');
-          router.push('/home');
-        }, 500);
       } else {
         setErro('Resposta de login inválida: token não encontrado.');
       }
