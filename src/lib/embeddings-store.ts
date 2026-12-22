@@ -4,7 +4,7 @@
  * Embeddings Store — armazena e busca planos nutricionais por similaridade semântica.
  *
  * Estratégia (zero-deps extras):
- *   - Gera embeddings via Mistral Embeddings API (já na stack: @langchain/mistralai)
+ *   - Gera embeddings via NVIDIA NIM Embeddings API
  *   - Persiste vetores em melhor-sqlite3 (já na stack) como JSON serializado
  *   - Busca por cosine similarity em memória (tamanho gerenciável: <10k planos)
  *
@@ -15,17 +15,38 @@
 
 import Database from 'better-sqlite3';
 import path from 'path';
-import { MistralAIEmbeddings } from '@langchain/mistralai';
-import fs from 'fs';
 
 // ─── Configuração ─────────────────────────────────────────────────────────────
 
 const DB_PATH = path.join(process.cwd(), 'embeddings.db');
 
-const embedder = new MistralAIEmbeddings({
-  apiKey: process.env.MISTRAL_API_KEY,
-  model: 'mistral-embed',
-});
+const NVIDIA_BASE_URL = (process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1').replace(/\/$/, '');
+const NVIDIA_EMBEDDING_MODEL = process.env.NVIDIA_EMBEDDING_MODEL || 'nvidia/nv-embedqa-e5-v5';
+
+async function embed(texts: string[], inputType: 'passage' | 'query'): Promise<number[][]> {
+  const response = await fetch(`${NVIDIA_BASE_URL}/embeddings`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${process.env.NVIDIA_API_KEY}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      model: NVIDIA_EMBEDDING_MODEL,
+      input: texts,
+      input_type: inputType,
+      encoding_format: 'float',
+    }),
+  });
+
+  if (!response.ok) throw new Error(`NVIDIA embeddings request failed: ${response.status}`);
+
+  const { data } = await response.json() as { data?: Array<{ index: number; embedding: number[] }> };
+  if (!Array.isArray(data) || data.some(({ embedding }) => !Array.isArray(embedding))) {
+    throw new Error('NVIDIA embeddings response is invalid');
+  }
+
+  return data.sort((a, b) => a.index - b.index).map(({ embedding }) => embedding);
+}
 
 // ─── Singleton DB ─────────────────────────────────────────────────────────────
 
@@ -80,7 +101,7 @@ export async function upsertPlanEmbedding(
   athleteName: string,
 ): Promise<void> {
   const snippet = planText.slice(0, 500);
-  const [vector] = await embedder.embedDocuments([snippet]);
+  const [vector] = await embed([snippet], 'passage');
 
   const db = getDb();
   db.prepare(`
@@ -111,7 +132,7 @@ export async function searchSimilarPlans(
 
   if (!rows.length) return [];
 
-  const [queryVector] = await embedder.embedDocuments([query]);
+  const [queryVector] = await embed([query], 'query');
 
   return rows
     .map((row) => ({

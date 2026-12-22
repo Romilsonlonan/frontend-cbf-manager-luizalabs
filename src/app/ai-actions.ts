@@ -1,7 +1,7 @@
 'use server';
 
 import { HumanMessage, SystemMessage } from "@langchain/core/messages";
-import { mistralClient } from '@/lib/ai-client';
+import { nvidiaClient } from '@/lib/ai-client';
 import { upsertPlanEmbedding, searchSimilarPlans, type SimilarPlan } from '@/lib/embeddings-store';
 
 export async function generateNutritionalPlanAction(athleteData: any, professionalData?: any) {
@@ -52,7 +52,7 @@ export async function generateNutritionalPlanAction(athleteData: any, profession
       new HumanMessage(userPrompt),
     ];
 
-    const response = await mistralClient.invoke(messages);
+    const response = await nvidiaClient.invoke(messages);
     
     const planContent = typeof response.content === 'string' 
       ? response.content 
@@ -65,8 +65,8 @@ export async function generateNutritionalPlanAction(athleteData: any, profession
 
     return { success: true, plan: planContent };
   } catch (error) {
-    console.error('Erro ao gerar plano nutricional com Mistral AI:', error);
-    return { success: false, error: 'Falha ao gerar o plano alimentar com Mistral AI. Por favor, tente novamente.' };
+    console.error('Erro ao gerar plano nutricional com NVIDIA AI:', error);
+    return { success: false, error: 'Falha ao gerar o plano alimentar com NVIDIA AI. Por favor, tente novamente.' };
   }
 }
 

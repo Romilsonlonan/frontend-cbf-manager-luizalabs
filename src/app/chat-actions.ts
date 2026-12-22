@@ -1,7 +1,7 @@
 'use server';
 
 import { HumanMessage, SystemMessage, AIMessage as LCMessage } from '@langchain/core/messages';
-import { mistralClient } from '@/lib/ai-client';
+import { nvidiaClient } from '@/lib/ai-client';
 import { retrieveContext } from '@/lib/rag-retriever';
 import { evaluateResponse } from '@/lib/llm-evaluator';
 
@@ -64,7 +64,7 @@ export async function chatWithAssistantAction(
       ),
     ];
 
-    const response = await mistralClient.invoke(lcMessages);
+    const response = await nvidiaClient.invoke(lcMessages);
     const reply =
       typeof response.content === 'string'
         ? response.content

@@ -3,7 +3,7 @@
 /**
  * LLM Evaluation Pipeline — avalia a qualidade das respostas do assistente.
  *
- * Métricas implementadas (todas computadas via LLM-as-judge com Mistral):
+ * Métricas implementadas (todas computadas via LLM-as-judge com NVIDIA):
  *
  *   relevance   — A resposta responde à pergunta? (0.0 – 1.0)
  *   faithfulness — A resposta é fiel ao contexto fornecido? (0.0 – 1.0)
@@ -18,7 +18,7 @@
 
 import Database from 'better-sqlite3';
 import path from 'path';
-import { ChatMistralAI } from '@langchain/mistralai';
+import { createNvidiaClient } from '@/lib/ai-client';
 import { HumanMessage, SystemMessage } from '@langchain/core/messages';
 
 // ─── Tipos ────────────────────────────────────────────────────────────────────
@@ -68,11 +68,7 @@ function getDb(): ReturnType<typeof Database> {
 
 // ─── Judge ────────────────────────────────────────────────────────────────────
 
-const judge = new ChatMistralAI({
-  apiKey: process.env.MISTRAL_API_KEY,
-  model: 'mistral-small-latest',   // Modelo mais barato para avaliação
-  temperature: 0,
-});
+const judge = createNvidiaClient();
 
 const JUDGE_SYSTEM = `Você é um avaliador especialista de sistemas de IA para gestão esportiva.
 Avalie a qualidade da resposta de um assistente de IA com base em 3 critérios.
