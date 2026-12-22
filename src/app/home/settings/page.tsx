@@ -3,13 +3,12 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import { useLoading } from '@/context/LoadingContext';
-import { useTheme } from '@/context/ThemeContext';
+import { useTheme, type Theme } from '@/context/ThemeContext';
 import { useRouter } from 'next/navigation';
 import { updateUserProfile, changePassword, deleteAccount, uploadProfileImage } from '@/lib/api';
 import {
   UserSettingsPage,
-  ProfileImageSection,
-  EditProfileSection,
+  ProfileSettingsSection,
   ChangePasswordSection,
   ThemeCustomizationSection,
   DeleteAccountSection,
@@ -30,7 +29,7 @@ import { USER_SETTINGS_STRINGS } from '@/constants/settings.constants';
 export default function UserSettings() {
   const { user, logout, updateUser } = useAuth();
   const { startLoading, stopLoading, isLoading } = useLoading();
-  const { theme, navbarColor, sidebarColor, setTheme, setNavbarColor, setSidebarColor } = useTheme();
+  const { theme, setTheme } = useTheme();
   const router = useRouter();
   const [email, setEmail] = useState(user?.email || '');
   const [name, setName] = useState(user?.name || '');
@@ -154,10 +153,8 @@ export default function UserSettings() {
     }
   };
 
-  const handleThemeChange = (newTheme: string) => {
-    setTheme(newTheme as 'light' | 'dark');
-    localStorage.setItem('theme', newTheme);
-    document.documentElement.classList.toggle('dark', newTheme === 'dark');
+  const handleThemeChange = (newTheme: Theme) => {
+    setTheme(newTheme);
   };
 
   if (!user) {
@@ -168,44 +165,38 @@ export default function UserSettings() {
     <UserSettingsPage>
       <UserSettingsHeader message={message} error={error} />
 
-      <ProfileImageSection
-        currentImage={profileImageUrl}
-        onImageChange={handleProfileImageUpload}
-        isLoading={isLoading}
-      />
+      <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="flex flex-col gap-6">
+          <ProfileSettingsSection
+            currentImage={profileImageUrl}
+            onImageChange={handleProfileImageUpload}
+            currentName={name}
+            currentEmail={email}
+            currentRole={user.profession || 'Administrador do Sistema'}
+            onSave={handleProfileUpdate}
+            isLoading={isLoading}
+          />
 
-      <EditProfileSection
-        currentName={name}
-        currentEmail={email}
-        onSave={handleProfileUpdate}
-      />
+          <ChangePasswordSection
+            onChangePassword={handleChangePassword}
+          />
+        </div>
 
-      <SubscriptionSettingsSection />
+        <div className="flex flex-col gap-6">
+          <SubscriptionSettingsSection />
 
-      <ChangePasswordSection
-        onChangePassword={handleChangePassword}
-      />
+          <ThemeCustomizationSection
+            currentTheme={theme}
+            onThemeChange={handleThemeChange}
+          />
 
-      <ThemeCustomizationSection
-        currentTheme={theme}
-        onThemeChange={handleThemeChange}
-        currentNavbarColor={navbarColor}
-        onNavbarColorChange={(color) => {
-          setNavbarColor(color);
-          localStorage.setItem('navbarColor', color);
-        }}
-        currentSidebarColor={sidebarColor}
-        onSidebarColorChange={(color) => {
-          setSidebarColor(color);
-          localStorage.setItem('sidebarColor', color);
-        }}
-      />
-
-      <DeleteAccountSection
-        onDeleteAccount={handleDeleteAccount}
-        isLoading={isLoading}
-        error={deleteError}
-      />
+          <DeleteAccountSection
+            onDeleteAccount={handleDeleteAccount}
+            isLoading={isLoading}
+            error={deleteError}
+          />
+        </div>
+      </div>
     </UserSettingsPage>
   );
 }

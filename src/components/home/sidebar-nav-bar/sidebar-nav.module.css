@@ -8,25 +8,27 @@
 
 .sidebar {
   width: 210px;
-  background: linear-gradient(180deg, rgba(13, 21, 30, 0.96) 0%, rgba(9, 15, 22, 0.98) 100%);
-  color: #cbd5e1;
+  background: var(--sidebar-bg, linear-gradient(180deg, rgba(13, 21, 30, 0.96) 0%, rgba(9, 15, 22, 0.98) 100%));
+  color: var(--sidebar-text-color, #cbd5e1);
   border-right: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 4px 0 24px -12px var(--sidebar-glow, transparent);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
 }
 
 .sidebar :global([data-sidebar="menu-button"]) {
-  color: #94a3b8;
+  color: hsl(var(--sidebar-foreground) / 0.72);
   border-radius: 0.65rem;
   transition: all 0.18s ease;
 }
 
 .sidebar :global([data-sidebar="menu-button"]:hover) {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.06);
+  color: hsl(var(--sidebar-foreground));
+  background: hsl(var(--sidebar-foreground) / 0.08);
 }
 
 .sidebar :global([data-sidebar="menu-button"][data-active="true"]) {
-  color: #ffffff;
+  color: hsl(var(--primary-foreground));
   font-weight: 600;
-  background: linear-gradient(90deg, #0284c7 0%, #10b981 100%);
-  box-shadow: 0 8px 20px -6px rgba(16, 185, 129, 0.45);
+  background: linear-gradient(90deg, hsl(var(--primary)) 0%, hsl(var(--accent)) 100%);
+  box-shadow: 0 8px 20px -6px hsl(var(--primary) / 0.45);
 }

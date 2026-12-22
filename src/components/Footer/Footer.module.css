@@ -1,5 +1,9 @@
 .footer {
-  @apply text-center py-6 text-sm text-muted-foreground border-t border-border mt-auto;
+  @apply text-center py-6 text-sm border-t border-border mt-auto;
+  background-color: var(--footer-bg);
+  color: var(--footer-text-color, hsl(var(--muted-foreground)));
+  box-shadow: 0 -8px 24px -12px var(--footer-glow, transparent);
+  transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
 }
 
 .text {

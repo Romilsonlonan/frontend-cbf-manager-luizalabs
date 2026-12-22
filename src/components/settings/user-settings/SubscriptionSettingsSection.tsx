@@ -1,13 +1,10 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { CreditCard, CheckCircle2, AlertTriangle, Zap, ShieldOff } from 'lucide-react';
+import { AlertTriangle, BarChart3, CheckCircle2, Crown, Headphones, ShieldCheck, Sparkles, Zap } from 'lucide-react';
 import { useSubscription } from '@/hooks/useSubscription';
 import { PaymentModal } from '@/components/PaymentModal';
-import styles from './UserSettingsPage.module.css';
+import styles from './SubscriptionSettingsSection.module.css';
 
 export default function SubscriptionSettingsSection() {
   const { userPlan, trialDaysLeft } = useSubscription();
@@ -16,117 +13,112 @@ export default function SubscriptionSettingsSection() {
   const isPremium = userPlan === 'premium';
   const isTrial = userPlan === 'premium_trial';
 
+  const badgeClass = isPremium
+    ? styles.badgePremium
+    : isTrial
+      ? styles.badgeTrial
+      : styles.badgeFree;
+
   return (
-    <section className="mb-8">
-      <Card className="border-orange-200 dark:border-orange-900/30 overflow-hidden">
-        <CardHeader className="bg-orange-50/50 dark:bg-orange-950/10 border-b border-orange-100 dark:border-orange-900/20">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <CreditCard className="h-5 w-5 text-orange-600" />
-              <CardTitle className="text-xl">Assinatura e Plano</CardTitle>
-            </div>
-            <Badge 
-              variant={isPremium ? "default" : isTrial ? "secondary" : "outline"}
-              className={isPremium ? "bg-green-500 hover:bg-green-600" : isTrial ? "bg-orange-500 text-white" : ""}
+    <section className={styles.section}>
+      <div className={styles.sectionHeader}>
+        <div className={styles.headerLeft}>
+          <div className={styles.iconBox}>
+            <Crown className={styles.icon} />
+          </div>
+          <div className={styles.headerText}>
+            <h2 className={styles.title}>Assinatura e Plano</h2>
+            <p className={styles.subtitle}>Gerencie seu plano e benefícios exclusivos</p>
+          </div>
+        </div>
+        <span className={`${styles.badge} ${badgeClass}`}>
+          {isPremium ? <CheckCircle2 className="h-3.5 w-3.5" /> : null}
+          {isPremium ? 'Premium Ativo' : isTrial ? 'Premium Trial' : 'Plano Gratuito'}
+        </span>
+      </div>
+
+      <div className={styles.statusBox}>
+        <div>
+          <p className={styles.statusTitle}>
+            {isPremium ? 'Você é um membro Premium' : isTrial ? 'Você está no período de teste' : 'Você está no plano gratuito'}
+          </p>
+          <p className={styles.statusText}>
+            {isPremium
+              ? 'Aproveite acesso ilimitado a todas as ferramentas.'
+              : isTrial
+                ? `Seu acesso expira em ${trialDaysLeft} dias.`
+                : 'Faça o upgrade para liberar todo o potencial do sistema.'}
+          </p>
+        </div>
+        <div className={styles.actions}>
+          {(isTrial || userPlan === 'free') && (
+            <button
+              onClick={() => setIsPaymentModalOpen(true)}
+              className={styles.upgradeButton}
             >
-              {isPremium ? 'Premium Ativo' : isTrial ? 'Premium Trial' : 'Plano Gratuito'}
-            </Badge>
+              <Zap className="h-4 w-4" />
+              Gerenciar Premium
+            </button>
+          )}
+          {(isPremium || isTrial) && (
+            <button
+              className={styles.cancelButton}
+              onClick={() => {
+                const action = isPremium ? 'cancelar sua assinatura' : 'encerrar seu período de teste';
+                if (confirm(`Tem certeza que deseja ${action}? Você voltará para o plano gratuito e perderá acesso aos recursos avançados.`)) {
+                  alert('Solicitação processada. Sua conta será revertida para o plano gratuito.');
+                }
+              }}
+            >
+              <ShieldCheck className="h-4 w-4" />
+              {isPremium ? 'Desativar Premium' : 'Encerrar Trial'}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className={styles.benefits}>
+        <div className={styles.benefit}>
+          <Sparkles className={styles.benefitIcon} />
+          <div>
+            <p className={styles.benefitTitle}>Planos Nutricionais com IA</p>
+            <p className={styles.benefitText}>Gere dietas personalizadas ilimitadas.</p>
           </div>
-          <CardDescription>
-            Gerencie seu plano e as funcionalidades exclusivas do CBF Manager.
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="pt-6">
-          <div className="space-y-6">
-            {/* Status Atual */}
-            <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 p-4 rounded-lg bg-gray-50 dark:bg-gray-900/50 border border-gray-100 dark:border-gray-800">
-              <div>
-                <p className="font-semibold text-gray-900 dark:text-gray-100">
-                  {isPremium ? 'Você é um membro Premium' : isTrial ? 'Você está no período de teste' : 'Você está no plano gratuito'}
-                </p>
-                <p className="text-sm text-gray-500 dark:text-gray-400">
-                  {isPremium 
-                    ? 'Aproveite acesso ilimitado a todas as ferramentas.' 
-                    : isTrial 
-                      ? `Seu acesso expira em ${trialDaysLeft} dias.` 
-                      : 'Faça o upgrade para liberar todo o potencial do sistema.'}
-                </p>
-              </div>
-              <div className="flex flex-wrap gap-3">
-                {(isTrial || userPlan === 'free') && (
-                  <Button 
-                    onClick={() => setIsPaymentModalOpen(true)}
-                    className="bg-orange-600 hover:bg-orange-700 text-white font-bold"
-                  >
-                    <Zap className="mr-2 h-4 w-4" />
-                    Ativar Premium
-                  </Button>
-                )}
-                {(isPremium || isTrial) && (
-                  <Button 
-                    variant="outline" 
-                    className="text-red-600 border-red-200 hover:bg-red-50 dark:hover:bg-red-950/20"
-                    onClick={() => {
-                      const action = isPremium ? 'cancelar sua assinatura' : 'encerrar seu período de teste';
-                      if (confirm(`Tem certeza que deseja ${action}? Você voltará para o plano gratuito e perderá acesso aos recursos avançados.`)) {
-                        alert('Solicitação processada. Sua conta será revertida para o plano gratuito.');
-                        // Aqui entraria a chamada de API para desativar
-                      }
-                    }}
-                  >
-                    <ShieldOff className="mr-2 h-4 w-4" />
-                    {isPremium ? 'Desativar Premium' : 'Encerrar Trial'}
-                  </Button>
-                )}
-              </div>
-            </div>
-
-            {/* Benefícios */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium">Planos Nutricionais com IA</p>
-                  <p className="text-xs text-gray-500">Gere dietas personalizadas ilimitadas.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium">Relatórios de Desempenho</p>
-                  <p className="text-xs text-gray-500">Análises profundas dos seus atletas.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium">Gestão de Clubes Ilimitada</p>
-                  <p className="text-xs text-gray-500">Sem restrições de quantidade.</p>
-                </div>
-              </div>
-              <div className="flex items-start gap-3">
-                <CheckCircle2 className="h-5 w-5 text-green-500 mt-0.5" />
-                <div>
-                  <p className="text-sm font-medium">Suporte Prioritário</p>
-                  <p className="text-xs text-gray-500">Atendimento VIP 24/7.</p>
-                </div>
-              </div>
-            </div>
-
-            {isTrial && trialDaysLeft <= 3 && (
-              <div className="p-4 rounded-lg bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/30 flex items-center gap-3">
-                <AlertTriangle className="h-5 w-5 text-amber-600" />
-                <p className="text-sm text-amber-800 dark:text-amber-200">
-                  Seu período de teste está acabando. Ative o plano premium agora para não perder seus dados e acesso.
-                </p>
-              </div>
-            )}
+        </div>
+        <div className={styles.benefit}>
+          <BarChart3 className={styles.benefitIcon} />
+          <div>
+            <p className={styles.benefitTitle}>Relatórios de Desempenho</p>
+            <p className={styles.benefitText}>Análises profundas dos seus atletas.</p>
           </div>
-        </CardContent>
-      </Card>
+        </div>
+        <div className={styles.benefit}>
+          <ShieldCheck className={styles.benefitIcon} />
+          <div>
+            <p className={styles.benefitTitle}>Gestão de Clubes Ilimitada</p>
+            <p className={styles.benefitText}>Sem restrições de quantidade.</p>
+          </div>
+        </div>
+        <div className={styles.benefit}>
+          <Headphones className={styles.benefitIcon} />
+          <div>
+            <p className={styles.benefitTitle}>Suporte Prioritário</p>
+            <p className={styles.benefitText}>Atendimento VIP 24/7.</p>
+          </div>
+        </div>
+      </div>
 
-      <PaymentModal 
-        isOpen={isPaymentModalOpen} 
+      {isTrial && trialDaysLeft <= 3 && (
+        <div className={styles.warning}>
+          <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+          <p>
+            Seu período de teste está acabando. Ative o plano premium agora para não perder seus dados e acesso.
+          </p>
+        </div>
+      )}
+
+      <PaymentModal
+        isOpen={isPaymentModalOpen}
         onClose={() => setIsPaymentModalOpen(false)}
         onPaymentSuccess={() => {
           setIsPaymentModalOpen(false);
