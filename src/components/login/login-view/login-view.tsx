@@ -127,19 +127,6 @@ export function LoginView({
           </span>
         </div>
 
-        {/* Nav desktop */}
-        <nav className="hidden md:flex items-center gap-6 text-sm text-white/80">
-          <a href="#features" className="hover:text-emerald-400 transition-colors">Funcionalidades</a>
-          <button
-            type="button"
-            onClick={openLoginModal}
-            className="hover:text-emerald-400 transition-colors cursor-pointer"
-          >
-            Entrar
-          </button>
-          <Link href="/register" className="hover:text-emerald-400 transition-colors">Cadastre-se</Link>
-        </nav>
-
         {/* Botão CTA desktop */}
         <div className="hidden md:flex items-center gap-2.5">
           <button
@@ -181,19 +168,6 @@ export function LoginView({
       {/* Menu mobile dropdown */}
       {mobileMenuOpen && (
         <div className="sticky top-[57px] z-20 md:hidden bg-black/90 backdrop-blur-md border-b border-white/10 px-4 py-4 flex flex-col gap-3">
-          <a href="#features" className="text-white/80 text-sm py-2 border-b border-white/10" onClick={() => setMobileMenuOpen(false)}>
-            Funcionalidades
-          </a>
-          <button
-            type="button"
-            className="text-left text-white/80 text-sm py-2 border-b border-white/10"
-            onClick={openLoginModal}
-          >
-            Entrar
-          </button>
-          <Link href="/register" className="text-white/80 text-sm py-2" onClick={() => setMobileMenuOpen(false)}>
-            Cadastre-se
-          </Link>
           <Link
             href="/register"
             className="mt-1 flex items-center justify-center gap-1.5 bg-emerald-500 hover:bg-emerald-400 text-black font-semibold text-sm px-4 py-2.5 rounded-full transition-colors"
