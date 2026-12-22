@@ -15,7 +15,7 @@
  *   - get_club_details  — dados completos de um clube por ID
  */
 
-import { ChatMistralAI } from '@langchain/mistralai';
+import { createNvidiaClient } from '@/lib/ai-client';
 import { tool } from '@langchain/core/tools';
 import { createReactAgent } from '@langchain/langgraph/prebuilt';
 import { HumanMessage } from '@langchain/core/messages';
@@ -159,11 +159,7 @@ const getTopStatisticTool = (token?: string) =>
 // ─── Agent factory ────────────────────────────────────────────────────────────
 
 function buildAgent(token?: string) {
-  const model = new ChatMistralAI({
-    apiKey: process.env.MISTRAL_API_KEY,
-    model: 'mistral-large-latest',
-    temperature: 0,
-  });
+  const model = createNvidiaClient();
 
   const tools = [
     searchAthletesTool(token),

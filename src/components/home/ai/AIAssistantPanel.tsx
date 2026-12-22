@@ -185,7 +185,7 @@ export function AIAssistantPanel() {
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-semibold text-white leading-tight">Assistente CBF</p>
-                <p className="text-[11px] text-white/50 truncate">Powered by Mistral AI</p>
+                <p className="text-[11px] text-white/50 truncate">Powered by NVIDIA AI</p>
               </div>
               <div className="flex items-center gap-1">
                 {messages.length > 1 && (

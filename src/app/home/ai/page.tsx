@@ -158,7 +158,7 @@ export default function AIAssistantPage() {
           </div>
           <div>
             <h1 className="text-xl font-bold text-white">Assistente de IA</h1>
-            <p className="text-sm text-white/50">Powered by Mistral AI · LangChain</p>
+            <p className="text-sm text-white/50">Powered by NVIDIA AI · LangChain</p>
           </div>
         </div>
         {hasConversation && (

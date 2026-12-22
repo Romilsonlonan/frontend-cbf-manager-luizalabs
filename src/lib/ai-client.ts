@@ -1,13 +1,21 @@
 /**
- * Singleton do cliente Mistral AI para todo o projeto.
+ * Singleton do cliente NVIDIA NIM para todo o projeto.
  * Importar esta instância em vez de criar novas em cada arquivo.
  *
  * Uso:
- *   import { mistralClient } from '@/lib/ai-client';
+ *   import { nvidiaClient } from '@/lib/ai-client';
  */
-import { ChatMistralAI } from '@langchain/mistralai';
+import { ChatOpenAI } from '@langchain/openai';
 
-export const mistralClient = new ChatMistralAI({
-  apiKey: process.env.MISTRAL_API_KEY,
-  model: 'mistral-large-latest',
-});
+const nvidiaConfig = {
+  apiKey: process.env.NVIDIA_API_KEY,
+  configuration: {
+    baseURL: process.env.NVIDIA_BASE_URL || 'https://integrate.api.nvidia.com/v1',
+  },
+  model: process.env.NVIDIA_MODEL || 'meta/llama-3.1-8b-instruct',
+};
+
+export const nvidiaClient = new ChatOpenAI(nvidiaConfig);
+
+export const createNvidiaClient = (temperature = 0) =>
+  new ChatOpenAI({ ...nvidiaConfig, temperature });

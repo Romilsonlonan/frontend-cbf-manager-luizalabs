@@ -40,7 +40,7 @@ const makeWelcome = (): AIMessage => ({
   id: 'welcome-' + Date.now(),
   role: 'assistant',
   content:
-    'Olá! Sou o **Assistente CBF Manager** powered by Mistral AI. Posso ajudá-lo a analisar atletas, clubes, treinos e estatísticas. Como posso ajudar?',
+    'Olá! Sou o **Assistente CBF Manager** powered by NVIDIA AI. Posso ajudá-lo a analisar atletas, clubes, treinos e estatísticas. Como posso ajudar?',
   timestamp: new Date(),
 });
 
