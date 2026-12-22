@@ -1,0 +1,91 @@
+.section {
+    @apply flex flex-col gap-5 rounded-2xl border border-border/70 bg-card/70 p-5 md:p-6 shadow-xl shadow-black/10 backdrop-blur-md;
+}
+
+.sectionHeader {
+    @apply flex items-start gap-3;
+}
+
+.iconBox {
+    @apply flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary;
+}
+
+.icon {
+    @apply h-5 w-5;
+}
+
+.headerText {
+    @apply min-w-0;
+}
+
+.title {
+    @apply text-base font-semibold leading-tight text-foreground;
+}
+
+.subtitle {
+    @apply mt-0.5 text-xs text-muted-foreground;
+}
+
+.photoRow {
+    @apply flex flex-wrap items-center gap-4 rounded-xl border border-border/60 bg-background/30 p-4;
+}
+
+.profileImage {
+    @apply h-16 w-16 rounded-full border-2 border-primary/40 object-cover shadow-md;
+}
+
+.photoInfo {
+    @apply flex min-w-0 flex-1 flex-col gap-2;
+}
+
+.photoActions {
+    @apply flex flex-wrap items-center gap-2;
+}
+
+.photoInput {
+    @apply hidden;
+}
+
+.photoButton {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-lg border border-border/70 bg-background/40 px-3 text-xs font-medium text-foreground transition-colors hover:border-primary/60 hover:bg-primary/10;
+}
+
+.photoButtonPrimary {
+    @apply inline-flex h-8 items-center gap-1.5 rounded-lg bg-primary px-3 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-50;
+}
+
+.photoHint {
+    @apply truncate text-[11px] text-muted-foreground;
+}
+
+.form {
+    @apply flex flex-col gap-4;
+}
+
+.formGroup {
+    @apply flex flex-col gap-1.5;
+}
+
+.label {
+    @apply text-xs font-medium text-muted-foreground;
+}
+
+.inputWrapper {
+    @apply relative;
+}
+
+.inputIcon {
+    @apply pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground;
+}
+
+.input {
+    @apply flex h-10 w-full rounded-lg border border-input bg-background/50 pl-9 pr-3 text-sm text-foreground ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+.actions {
+    @apply flex justify-end pt-1;
+}
+
+.saveButton {
+    @apply inline-flex h-9 items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50;
+}

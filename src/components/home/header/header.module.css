@@ -1,5 +1,9 @@
 .header {
     @apply sticky top-0 z-30 flex h-16 items-center gap-4 border-b px-4 md:px-6;
+    background-color: var(--navbar-bg) !important;
+    color: var(--navbar-text-color) !important;
+    box-shadow: 0 8px 24px -12px var(--navbar-glow, transparent);
+    transition: background-color 0.25s ease, box-shadow 0.25s ease, color 0.25s ease;
 }
 
 .sidebarTrigger {

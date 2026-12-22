@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { AlertTriangle, Trash2 } from 'lucide-react';
 import styles from './DeleteAccountSection.module.css';
 
 interface DeleteAccountSectionProps {
@@ -15,7 +16,6 @@ const DeleteAccountSection: React.FC<DeleteAccountSectionProps> = ({
     const [isConfirming, setIsConfirming] = useState(false);
 
     const handleDeleteClick = async () => {
-        // Confirmação dupla para evitar exclusões acidentais
         const confirmed = window.confirm(
             'Tem certeza que deseja excluir sua conta? Esta ação é irreversível e todos os seus dados serão permanentemente removidos.'
         );
@@ -25,7 +25,6 @@ const DeleteAccountSection: React.FC<DeleteAccountSectionProps> = ({
             try {
                 await onDeleteAccount();
             } catch (err) {
-                // Erro já deve ser tratado pelo componente pai
                 console.error('Erro ao excluir conta:', err);
             } finally {
                 setIsConfirming(false);
@@ -40,10 +39,17 @@ const DeleteAccountSection: React.FC<DeleteAccountSectionProps> = ({
             role="region"
             aria-label="Seção de exclusão de conta"
         >
-            <h2 className={styles.title}>Excluir Conta</h2>
-            <p className={styles.description}>
-                Ao excluir sua conta, todos os seus dados serão permanentemente removidos. Esta ação não pode ser desfeita.
-            </p>
+            <div className={styles.sectionHeader}>
+                <div className={styles.iconBox}>
+                    <AlertTriangle className={styles.icon} />
+                </div>
+                <div className={styles.headerText}>
+                    <h2 className={styles.title}>Zona de Perigo</h2>
+                    <p className={styles.description}>
+                        Ao excluir sua conta, todos os seus dados serão permanentemente apagados. Esta ação não pode ser desfeita.
+                    </p>
+                </div>
+            </div>
             
             {error && (
                 <div 
@@ -71,7 +77,10 @@ const DeleteAccountSection: React.FC<DeleteAccountSectionProps> = ({
                         Processando...
                     </>
                 ) : (
-                    'Excluir Conta'
+                    <>
+                        <Trash2 className="h-4 w-4" />
+                        Excluir Conta
+                    </>
                 )}
             </button>
             

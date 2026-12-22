@@ -13,6 +13,9 @@ export const UserSettingsHeader: React.FC<UserSettingsHeaderProps> = ({ message,
   return (
     <div className={styles.headerContainer}>
       <h1 className={styles.title}>{USER_SETTINGS_STRINGS.PAGE_TITLE}</h1>
+      <p className={styles.subtitle}>
+        Gerencie seu perfil, segurança, plano de assinatura e preferências do sistema.
+      </p>
       {message && <div className={styles.successMessage}>{message}</div>}
       {error && <div className={styles.errorMessage}>{error}</div>}
     </div>
