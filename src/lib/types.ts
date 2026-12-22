@@ -172,6 +172,7 @@ export interface FieldPlayerResponse {
 
 export type TeamStats = {
   name: string;
+  shield_image_url?: string | null;
   p: number; // Pontos
   j: number; // Jogos
   v: number; // Vitórias
