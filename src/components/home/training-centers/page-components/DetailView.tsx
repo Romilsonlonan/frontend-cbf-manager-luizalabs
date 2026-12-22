@@ -1,12 +1,24 @@
 "use client";
 
 import React from 'react';
+import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
 import { AthleteDataForm } from '../AthleteDataForm';
 import { ProgressDashboard } from '../ProgressDashboard';
-import { Anatomy3DCard } from '../anatomy-3d/Anatomy3DCard';
+
+const Anatomy3DCard = dynamic(
+  () => import('../anatomy-3d/Anatomy3DCard').then((mod) => mod.Anatomy3DCard),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex min-h-[320px] items-center justify-center rounded-xl border border-white/10 bg-white/5 text-sm text-muted-foreground">
+        Carregando visualização 3D...
+      </div>
+    ),
+  }
+);
 import { Athlete } from '@/lib/types';
 import { TRAINING_CENTERS_STRINGS } from '@/constants/training-centers.constants';
 import styles from './DetailView.module.css';

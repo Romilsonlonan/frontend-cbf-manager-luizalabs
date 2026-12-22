@@ -207,6 +207,7 @@ export const LeaderboardTable: React.FC<LeaderboardTableProps> = ({
                     <TableCell className={styles.teamCell}>
                       <TeamLogo
                         teamName={team.name}
+                        logoUrl={team.shield_image_url}
                         className={styles.teamLogo}
                       />
                       <span className={styles.teamName}>{team.name}</span>

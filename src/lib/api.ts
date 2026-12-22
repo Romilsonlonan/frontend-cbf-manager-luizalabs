@@ -1,5 +1,8 @@
 // /home/romilson/Projetos/luizalabs/frontend/cbf_manager/src/lib/api.ts
 import { ClubSimpleResponse, GoalkeeperResponse, FieldPlayerResponse } from './types'; // Import types
+import { cachedRequest } from './api-cache';
+
+export { invalidateApiCache, clearApiCache } from './api-cache';
 
 export const API_URL = process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000";
 
@@ -315,96 +318,104 @@ export const getUsers = async (token: string, onAuthError?: () => void): Promise
 };
 
 export const getClubs = async (token: string, onAuthError?: () => void): Promise<ClubSimpleResponse[]> => {
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`,
-  };
+  return cachedRequest('clubs', async () => {
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+      'Authorization': `Bearer ${token}`,
+    };
 
-  const response = await fetch(`${API_URL}/clubs/`, { headers });
-  if (!response.ok) {
-    if (response.status === 401) {
-      onAuthError?.();
-      throw new Error('Token inválido ou expirado. Por favor, faça login novamente.');
+    const response = await fetch(`${API_URL}/clubs/`, { headers });
+    if (!response.ok) {
+      if (response.status === 401) {
+        onAuthError?.();
+        throw new Error('Token inválido ou expirado. Por favor, faça login novamente.');
+      }
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
+      console.error('API Response not OK for getClubs:', response.status, errorBody);
+      throw new Error(errorBody.detail || 'Erro ao buscar clubes');
     }
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    console.error('API Response not OK for getClubs:', response.status, errorBody);
-    throw new Error(errorBody.detail || 'Erro ao buscar clubes');
-  }
-  return response.json();
+    return response.json();
+  }, 120_000);
 };
 
 export const getGoalkeepers = async (token: string | null = null, clubId: number | null = null, nameFilter: string = '', onAuthError?: () => void, season?: number): Promise<GoalkeeperResponse[]> => {
-  let url = new URL(`${API_URL}/goalkeepers/`);
-  url.searchParams.append('limit', '2000');
-  if (season) {
-    url.searchParams.append('season', String(season));
-  }
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
-
-  if (clubId) {
-    url.searchParams.append('club_id', clubId.toString());
-  }
-
-  if (nameFilter) {
-    url.searchParams.append('name', nameFilter);
-  }
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(url.toString(), { headers });
-  if (!response.ok) {
-    if (response.status === 401) {
-      onAuthError?.();
-      throw new Error('Token inválido ou expirado. Por favor, faça login novamente.');
+  const cacheKey = `goalkeepers:${season ?? 'current'}:${clubId ?? 'all'}:${nameFilter}`;
+  return cachedRequest(cacheKey, async () => {
+    let url = new URL(`${API_URL}/goalkeepers/`);
+    url.searchParams.append('limit', '2000');
+    if (season) {
+      url.searchParams.append('season', String(season));
     }
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    console.error('API Response not OK for getGoalkeepers:', response.status, errorBody);
-    throw new Error(errorBody.detail || 'Erro ao buscar goleiros');
-  }
-  return response.json();
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    };
+
+    if (clubId) {
+      url.searchParams.append('club_id', clubId.toString());
+    }
+
+    if (nameFilter) {
+      url.searchParams.append('name', nameFilter);
+    }
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(url.toString(), { headers });
+    if (!response.ok) {
+      if (response.status === 401) {
+        onAuthError?.();
+        throw new Error('Token inválido ou expirado. Por favor, faça login novamente.');
+      }
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
+      console.error('API Response not OK for getGoalkeepers:', response.status, errorBody);
+      throw new Error(errorBody.detail || 'Erro ao buscar goleiros');
+    }
+    return response.json();
+  });
 };
 
 export const getFieldPlayers = async (token: string | null = null, clubId: number | null = null, nameFilter: string = '', positionFilter: string = '', onAuthError?: () => void, season?: number): Promise<FieldPlayerResponse[]> => {
-  let url = new URL(`${API_URL}/field_players/`);
-  url.searchParams.append('limit', '2000');
-  if (season) {
-    url.searchParams.append('season', String(season));
-  }
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
-
-  if (clubId) {
-    url.searchParams.append('club_id', clubId.toString());
-  }
-
-  if (nameFilter) {
-    url.searchParams.append('name', nameFilter);
-  }
-
-  if (positionFilter) {
-    url.searchParams.append('position', positionFilter);
-  }
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  const response = await fetch(url.toString(), { headers });
-  if (!response.ok) {
-    if (response.status === 401) {
-      onAuthError?.();
-      throw new Error('Token inválido ou expirado. Por favor, faça login novamente.');
+  const cacheKey = `field-players:${season ?? 'current'}:${clubId ?? 'all'}:${nameFilter}:${positionFilter}`;
+  return cachedRequest(cacheKey, async () => {
+    let url = new URL(`${API_URL}/field_players/`);
+    url.searchParams.append('limit', '2000');
+    if (season) {
+      url.searchParams.append('season', String(season));
     }
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    console.error('API Response not OK for getFieldPlayers:', response.status, errorBody);
-    throw new Error(errorBody.detail || 'Erro ao buscar jogadores de campo');
-  }
-  return response.json();
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    };
+
+    if (clubId) {
+      url.searchParams.append('club_id', clubId.toString());
+    }
+
+    if (nameFilter) {
+      url.searchParams.append('name', nameFilter);
+    }
+
+    if (positionFilter) {
+      url.searchParams.append('position', positionFilter);
+    }
+
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    const response = await fetch(url.toString(), { headers });
+    if (!response.ok) {
+      if (response.status === 401) {
+        onAuthError?.();
+        throw new Error('Token inválido ou expirado. Por favor, faça login novamente.');
+      }
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
+      console.error('API Response not OK for getFieldPlayers:', response.status, errorBody);
+      throw new Error(errorBody.detail || 'Erro ao buscar jogadores de campo');
+    }
+    return response.json();
+  });
 };
 
 export const createGoalkeeper = async (goalkeeperData: any, token: string, clubId: number, onAuthError?: () => void) => {
@@ -566,137 +577,150 @@ export const deleteClub = async (clubId: number, token: string, onAuthError?: ()
 };
 
 export const getTopGoalScorers = async (token: string, position?: string, clubId?: number, onAuthError?: () => void): Promise<FieldPlayerResponse[]> => {
-  let url = new URL(`${API_URL}/statistics/top_goal_scorers/`);
-  if (position) {
-    url.searchParams.append('position', position);
-  }
-  if (clubId) {
-    url.searchParams.append('club_id', clubId.toString());
-  }
-
-  const response = await fetch(url.toString(), {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      onAuthError?.();
-      throw new Error('Token inválido ou expirado');
+  const cacheKey = `statistics:top-goal-scorers:${position ?? 'all'}:${clubId ?? 'all'}`;
+  return cachedRequest(cacheKey, async () => {
+    let url = new URL(`${API_URL}/statistics/top_goal_scorers/`);
+    if (position) {
+      url.searchParams.append('position', position);
     }
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    console.error('API Response not OK for getTopGoalScorers:', response.status, errorBody);
-    throw new Error(errorBody.detail || 'Falha ao buscar artilheiros');
-  }
-  return response.json();
+    if (clubId) {
+      url.searchParams.append('club_id', clubId.toString());
+    }
+
+    const response = await fetch(url.toString(), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        onAuthError?.();
+        throw new Error('Token inválido ou expirado');
+      }
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
+      console.error('API Response not OK for getTopGoalScorers:', response.status, errorBody);
+      throw new Error(errorBody.detail || 'Falha ao buscar artilheiros');
+    }
+    return response.json();
+  });
 };
 
 export const getTopPlayersByStatistic = async (token: string, statistic: string, clubId?: number, onAuthError?: () => void, season?: number): Promise<(FieldPlayerResponse | GoalkeeperResponse)[]> => {
-  let url = new URL(`${API_URL}/statistics/top_players_by_statistic/`);
-  if (statistic) {
-    url.searchParams.append('statistic', statistic);
-  }
-  if (clubId) {
-    url.searchParams.append('club_id', clubId.toString());
-  }
-  if (season) {
-    url.searchParams.append('season', String(season));
-  }
-
-  const response = await fetch(url.toString(), {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      onAuthError?.();
-      throw new Error('Token inválido ou expirado');
+  const cacheKey = `statistics:top-players-by-statistic:${statistic}:${clubId ?? 'all'}:${season ?? 'current'}`;
+  return cachedRequest(cacheKey, async () => {
+    let url = new URL(`${API_URL}/statistics/top_players_by_statistic/`);
+    if (statistic) {
+      url.searchParams.append('statistic', statistic);
     }
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    console.error('API Response not OK for getTopPlayersByStatistic:', response.status, errorBody);
-    throw new Error(errorBody.detail || 'Falha ao buscar estatísticas de jogadores');
-  }
-  return response.json();
+    if (clubId) {
+      url.searchParams.append('club_id', clubId.toString());
+    }
+    if (season) {
+      url.searchParams.append('season', String(season));
+    }
+
+    const response = await fetch(url.toString(), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        onAuthError?.();
+        throw new Error('Token inválido ou expirado');
+      }
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
+      console.error('API Response not OK for getTopPlayersByStatistic:', response.status, errorBody);
+      throw new Error(errorBody.detail || 'Falha ao buscar estatísticas de jogadores');
+    }
+    return response.json();
+  });
 };
 
 export const getTopPlayersByAge = async (token: string, ageFilter: 'oldest' | 'youngest', clubId?: number, onAuthError?: () => void, season?: number): Promise<(FieldPlayerResponse | GoalkeeperResponse)[]> => {
-  let url = new URL(`${API_URL}/statistics/top_players_by_age/`);
-  if (ageFilter) {
-    url.searchParams.append('age_filter', ageFilter);
-  }
-  if (clubId) {
-    url.searchParams.append('club_id', clubId.toString());
-  }
-  if (season) {
-    url.searchParams.append('season', String(season));
-  }
-
-  const response = await fetch(url.toString(), {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-  });
-
-  if (!response.ok) {
-    if (response.status === 401) {
-      onAuthError?.();
-      throw new Error('Token inválido ou expirado');
+  const cacheKey = `statistics:top-players-by-age:${ageFilter}:${clubId ?? 'all'}:${season ?? 'current'}`;
+  return cachedRequest(cacheKey, async () => {
+    let url = new URL(`${API_URL}/statistics/top_players_by_age/`);
+    if (ageFilter) {
+      url.searchParams.append('age_filter', ageFilter);
     }
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    console.error('API Response not OK for getTopPlayersByAge:', response.status, errorBody);
-    throw new Error(errorBody.detail || 'Falha ao buscar jogadores por idade');
-  }
-  return response.json();
+    if (clubId) {
+      url.searchParams.append('club_id', clubId.toString());
+    }
+    if (season) {
+      url.searchParams.append('season', String(season));
+    }
+
+    const response = await fetch(url.toString(), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
+
+    if (!response.ok) {
+      if (response.status === 401) {
+        onAuthError?.();
+        throw new Error('Token inválido ou expirado');
+      }
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
+      console.error('API Response not OK for getTopPlayersByAge:', response.status, errorBody);
+      throw new Error(errorBody.detail || 'Falha ao buscar jogadores por idade');
+    }
+    return response.json();
+  });
 };
 
 export const getTotalAthletesCount = async (token: string, onAuthError?: () => void): Promise<number> => {
-  const url = new URL(`${API_URL}/statistics/total_athletes_count/`);
-  const response = await fetch(url.toString(), {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-  });
+  return cachedRequest('total-athletes-count', async () => {
+    const url = new URL(`${API_URL}/statistics/total_athletes_count/`);
+    const response = await fetch(url.toString(), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      onAuthError?.();
-      throw new Error('Token inválido ou expirado');
+    if (!response.ok) {
+      if (response.status === 401) {
+        onAuthError?.();
+        throw new Error('Token inválido ou expirado');
+      }
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
+      console.error('API Response not OK for getTotalAthletesCount:', response.status, errorBody);
+      throw new Error(errorBody.detail || 'Falha ao buscar total de atletas');
     }
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    console.error('API Response not OK for getTotalAthletesCount:', response.status, errorBody);
-    throw new Error(errorBody.detail || 'Falha ao buscar total de atletas');
-  }
-  const data = await response.json();
-  return data.total_count;
+    const data = await response.json();
+    return data.total_count;
+  });
 };
 
 export const getTotalClubsCount = async (token: string, onAuthError?: () => void): Promise<number> => {
-  const url = new URL(`${API_URL}/clubs/statistics/total_count/`);
-  const response = await fetch(url.toString(), {
-    headers: {
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${token}`,
-    },
-  });
+  return cachedRequest('total-clubs-count', async () => {
+    const url = new URL(`${API_URL}/clubs/statistics/total_count/`);
+    const response = await fetch(url.toString(), {
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`,
+      },
+    });
 
-  if (!response.ok) {
-    if (response.status === 401) {
-      onAuthError?.();
-      throw new Error('Token inválido ou expirado');
+    if (!response.ok) {
+      if (response.status === 401) {
+        onAuthError?.();
+        throw new Error('Token inválido ou expirado');
+      }
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
+      console.error('API Response not OK for getTotalClubsCount:', response.status, errorBody);
+      throw new Error(errorBody.detail || 'Falha ao buscar total de clubes');
     }
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro desconhecido' }));
-    console.error('API Response not OK for getTotalClubsCount:', response.status, errorBody);
-    throw new Error(errorBody.detail || 'Falha ao buscar total de clubes');
-  }
-  const data = await response.json();
-  return data.total_count;
+    const data = await response.json();
+    return data.total_count;
+  });
 };
 
 export const SUPPORTED_SEASONS = [2025, 2026, 2027] as const;
@@ -736,6 +760,7 @@ export const scrapeBrasileiraoLeaderboard = async (
   
   return classificacao.map((item: any) => ({
     name: item.clube_nome,
+    shield_image_url: item.shield_image_url || null,
     p: item.pontos,
     j: item.jogos,
     v: item.vitorias,
@@ -1068,16 +1093,18 @@ export interface SeasonsSyncStatusResponse {
 export const getSeasonsSyncStatus = async (
   token?: string | null
 ): Promise<SeasonsSyncStatusResponse> => {
-  const headers: Record<string, string> = {};
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-  const response = await fetch(`${API_URL}/clubs/seasons-sync-status`, { headers });
-  if (!response.ok) {
-    const errorBody = await response.json().catch(() => ({ detail: 'Erro ao consultar status de temporadas' }));
-    throw new Error(errorBody.detail || 'Erro ao consultar status de temporadas');
-  }
-  return response.json();
+  return cachedRequest('seasons-sync-status', async () => {
+    const headers: Record<string, string> = {};
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+    const response = await fetch(`${API_URL}/clubs/seasons-sync-status`, { headers });
+    if (!response.ok) {
+      const errorBody = await response.json().catch(() => ({ detail: 'Erro ao consultar status de temporadas' }));
+      throw new Error(errorBody.detail || 'Erro ao consultar status de temporadas');
+    }
+    return response.json();
+  });
 };
 
 export const api = {
