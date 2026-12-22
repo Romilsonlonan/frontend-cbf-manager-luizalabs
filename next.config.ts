@@ -71,7 +71,12 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'i.ibb.co',
+        hostname: 'r2.thesportsdb.com',
+        pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'www.thesportsdb.com',
         pathname: '/**',
       },
     ],
