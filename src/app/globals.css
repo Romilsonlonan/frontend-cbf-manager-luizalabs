@@ -40,13 +40,18 @@
     --sidebar-ring: 231 48% 48%;
     --navbar-bg: hsl(var(--card));
     --navbar-text-color: hsl(var(--foreground));
-    --navbar-glow: transparent;
+    --navbar-glow: rgba(0, 158, 143, 0.14);
     --sidebar-bg: hsl(var(--sidebar-background));
     --sidebar-text-color: hsl(var(--sidebar-foreground));
-    --sidebar-glow: transparent;
+    --sidebar-glow: rgba(0, 158, 143, 0.12);
     --footer-bg: hsl(var(--card));
     --footer-text-color: hsl(var(--muted-foreground));
     --footer-glow: transparent;
+    --stadium-overlay-top: rgba(241, 245, 249, 0.62);
+    --stadium-overlay-bottom: rgba(226, 232, 240, 0.72);
+    --glass-card-bg: rgba(255, 255, 255, 0.76);
+    --glass-card-border: rgba(15, 23, 42, 0.12);
+    --glass-card-text: #0f172a;
   }
   .dark {
     --background: 230 20% 7%;
@@ -81,6 +86,19 @@
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 230 20% 17%;
     --sidebar-ring: 231 48% 58%;
+    --navbar-bg: hsl(230 20% 10% / 0.94);
+    --navbar-text-color: hsl(0 0% 98%);
+    --navbar-glow: rgba(0, 199, 168, 0.18);
+    --sidebar-bg: hsl(230 20% 9% / 0.96);
+    --sidebar-text-color: hsl(0 0% 95%);
+    --sidebar-glow: rgba(0, 199, 168, 0.16);
+    --footer-bg: hsl(230 20% 10% / 0.94);
+    --footer-text-color: hsl(0 0% 72%);
+    --stadium-overlay-top: rgba(6, 10, 18, 0.5);
+    --stadium-overlay-bottom: rgba(6, 10, 18, 0.62);
+    --glass-card-bg: rgba(16, 26, 36, 0.58);
+    --glass-card-border: rgba(255, 255, 255, 0.14);
+    --glass-card-text: #ffffff;
   }
 
   .theme-purple {
@@ -116,6 +134,19 @@
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 262 30% 22%;
     --sidebar-ring: 258 90% 66%;
+    --navbar-bg: hsl(262 44% 12% / 0.94);
+    --navbar-text-color: hsl(270 30% 96%);
+    --navbar-glow: rgba(139, 92, 246, 0.34);
+    --sidebar-bg: hsl(262 46% 10% / 0.96);
+    --sidebar-text-color: hsl(270 25% 94%);
+    --sidebar-glow: rgba(139, 92, 246, 0.28);
+    --footer-bg: hsl(262 44% 12% / 0.94);
+    --footer-text-color: hsl(262 24% 76%);
+    --stadium-overlay-top: rgba(30, 12, 58, 0.56);
+    --stadium-overlay-bottom: rgba(17, 7, 36, 0.72);
+    --glass-card-bg: rgba(36, 18, 66, 0.62);
+    --glass-card-border: rgba(167, 139, 250, 0.28);
+    --glass-card-text: #f5f3ff;
   }
 
   .theme-blue {
@@ -151,6 +182,19 @@
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 228 26% 22%;
     --sidebar-ring: 217 91% 60%;
+    --navbar-bg: hsl(224 44% 12% / 0.94);
+    --navbar-text-color: hsl(220 25% 96%);
+    --navbar-glow: rgba(59, 130, 246, 0.34);
+    --sidebar-bg: hsl(224 46% 10% / 0.96);
+    --sidebar-text-color: hsl(220 22% 94%);
+    --sidebar-glow: rgba(59, 130, 246, 0.28);
+    --footer-bg: hsl(224 44% 12% / 0.94);
+    --footer-text-color: hsl(220 20% 74%);
+    --stadium-overlay-top: rgba(10, 24, 58, 0.56);
+    --stadium-overlay-bottom: rgba(7, 16, 40, 0.72);
+    --glass-card-bg: rgba(16, 32, 68, 0.62);
+    --glass-card-border: rgba(96, 165, 250, 0.28);
+    --glass-card-text: #eff6ff;
   }
 
   .theme-green {
@@ -186,6 +230,19 @@
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 170 28% 20%;
     --sidebar-ring: 168 80% 42%;
+    --navbar-bg: hsl(166 48% 10% / 0.94);
+    --navbar-text-color: hsl(165 25% 95%);
+    --navbar-glow: rgba(16, 217, 176, 0.34);
+    --sidebar-bg: hsl(166 50% 8% / 0.96);
+    --sidebar-text-color: hsl(165 22% 92%);
+    --sidebar-glow: rgba(16, 217, 176, 0.28);
+    --footer-bg: hsl(166 48% 10% / 0.94);
+    --footer-text-color: hsl(165 20% 72%);
+    --stadium-overlay-top: rgba(6, 40, 34, 0.56);
+    --stadium-overlay-bottom: rgba(4, 24, 21, 0.72);
+    --glass-card-bg: rgba(10, 44, 38, 0.62);
+    --glass-card-border: rgba(52, 211, 153, 0.28);
+    --glass-card-text: #ecfdf5;
   }
 }
 
@@ -194,14 +251,15 @@
     @apply border-border;
   }
   html, body {
-    /* Fundo escuro com imagem local do estádio — sem dependência externa */
-    background-color: #0b0b0b !important;
-    background-image: linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)), url('/campolotado.png') !important;
+    /* Fundo com imagem local do estádio + tint dinâmico por tema */
+    background-color: hsl(var(--background)) !important;
+    background-image: linear-gradient(var(--stadium-overlay-top), var(--stadium-overlay-bottom)), url('/campolotado.png') !important;
     background-attachment: fixed !important;
     background-size: cover !important;
     background-position: center !important;
     background-repeat: no-repeat !important;
     min-height: 100vh !important;
+    transition: background-color 0.25s ease;
   }
 
   /* Garantir que os containers principais sejam transparentes para mostrar o fundo */
@@ -209,18 +267,18 @@
     background-color: transparent !important;
   }
 
-  /* Transparência e Glassmorphism apenas para o Dashboard */
+  /* Transparência e Glassmorphism adaptável ao tema selecionado */
   .dashboard-layout .card, 
   .dashboard-layout [class*="bg-card"], 
   .dashboard-layout [class*="bg-background"], 
   .dashboard-layout [class*="bg-white"],
   .dashboard-layout .rounded-xl,
   .dashboard-layout .border {
-    background-color: rgba(0, 0, 0, 0.15) !important;
-    backdrop-filter: blur(4px) !important;
-    -webkit-backdrop-filter: blur(4px) !important;
-    border: 1px solid rgba(255, 255, 255, 0.15) !important;
-    color: white !important;
+    background-color: var(--glass-card-bg) !important;
+    backdrop-filter: blur(12px) !important;
+    -webkit-backdrop-filter: blur(12px) !important;
+    border: 1px solid var(--glass-card-border) !important;
+    color: var(--glass-card-text) !important;
   }
 
   /* Tabelas Transparentes apenas no Dashboard */

@@ -45,6 +45,18 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     if (!mounted) return;
 
     const root = document.documentElement;
+    // Remove estilos inline legados que impediam os temas CSS de sobrescrever navbar/sidebar
+    for (const prop of [
+      '--navbar-bg',
+      '--navbar-text-color',
+      '--sidebar-bg',
+      '--sidebar-text-color',
+      '--footer-bg',
+      '--footer-text-color',
+    ]) {
+      root.style.removeProperty(prop);
+    }
+
     root.classList.remove('dark', ...THEME_CLASSES);
 
     if (theme !== 'light') {
