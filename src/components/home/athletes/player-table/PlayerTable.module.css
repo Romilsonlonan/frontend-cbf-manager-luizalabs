@@ -67,6 +67,14 @@
   font-variant-numeric: tabular-nums;
 }
 
+.playerNameCell {
+  @apply flex items-center gap-2.5 min-w-0;
+}
+
+.playerNameText {
+  @apply font-medium text-white;
+}
+
 .playerTable tbody tr:nth-child(odd) {
   background: rgba(255, 255, 255, 0.02);
 }

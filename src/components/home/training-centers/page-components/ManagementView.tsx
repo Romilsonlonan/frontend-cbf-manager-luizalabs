@@ -1,11 +1,11 @@
 "use client";
 
 import React from 'react';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Shield, User } from 'lucide-react';
+import { ArrowLeft, Shield } from 'lucide-react';
+import { AthleteAvatar } from '@/components/home/statistics/AthleteAvatar';
 import { Athlete, ClubSimpleResponse as Club, Position } from '@/lib/types';
 import { resolveClubImageUrl } from '@/lib/api';
 import { TRAINING_CENTERS_STRINGS } from '@/constants/training-centers.constants';
@@ -121,18 +121,11 @@ export const ManagementView: React.FC<ManagementViewProps> = ({
                 <Card key={`athlete-${athlete.id}-${index}`} className={styles.athleteCard} onClick={() => onSelectAthlete(athlete)}>
                   <CardContent className={styles.athleteCardContent}>
                     <div className={styles.athleteInfo}>
-                      <div className={styles.avatarWrapper}>
-                        {athlete.image_url ? (
-                          <Image
-                            src={athlete.image_url}
-                            alt={athlete.name}
-                            fill
-                            className={styles.avatarImage}
-                          />
-                        ) : (
-                          <User className={styles.avatarPlaceholder} />
-                        )}
-                      </div>
+                      <AthleteAvatar
+                        name={athlete.name}
+                        photoUrl={athlete.photo_url || athlete.image_url}
+                        size="lg"
+                      />
                       <div>
                         <p className={styles.athleteName}>{athlete.name}</p>
                         <p className={styles.athleteMeta}>{athlete.position} • {athlete.age} anos</p>

@@ -143,12 +143,27 @@
 /* ---------- Avatar Circular do Atleta ---------- */
 .avatarRing {
   @apply relative h-8 w-8 rounded-full overflow-hidden shrink-0 flex items-center justify-center;
+  background: rgba(15, 23, 42, 0.72);
   border: 1.5px solid rgba(255, 255, 255, 0.22);
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
 }
 
+.avatarRingSm {
+  @apply relative h-7 w-7 rounded-full overflow-hidden shrink-0 flex items-center justify-center;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+}
+
+.avatarRingLg {
+  @apply relative h-12 w-12 rounded-full overflow-hidden shrink-0 flex items-center justify-center;
+  background: rgba(15, 23, 42, 0.75);
+  border: 2px solid rgba(52, 211, 153, 0.38);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+}
+
 .avatarImg {
-  @apply h-full w-full object-cover;
+  @apply h-full w-full object-cover object-top;
 }
 
 .avatarInitials {

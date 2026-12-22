@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import styles from './PlayerTable.module.css';
+import { AthleteAvatar } from '@/components/home/statistics/AthleteAvatar';
 import { GoalkeeperResponse, FieldPlayerResponse } from '@/lib/types';
 import type { PlayerStatsColumn } from '@/lib/definitions';
 
@@ -125,7 +126,18 @@ export function PlayerTable({
               <tr key={`${isGoalkeeperTable ? 'gk' : 'fp'}-${player.id}`}>
                 {columns?.map((col) => (
                   <td key={col.key} className={styles.tableBodyCell}>
-                    {(player as any)[col.key] ?? 'N/A'}
+                    {col.key === 'name' ? (
+                      <div className={styles.playerNameCell}>
+                        <AthleteAvatar
+                          name={player.name}
+                          photoUrl={player.photo_url}
+                          size="sm"
+                        />
+                        <span className={styles.playerNameText}>{player.name}</span>
+                      </div>
+                    ) : (
+                      (player as any)[col.key] ?? 'N/A'
+                    )}
                   </td>
                 ))}
               </tr>

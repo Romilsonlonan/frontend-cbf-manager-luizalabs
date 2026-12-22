@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ArrowLeft } from 'lucide-react';
+import { AthleteAvatar } from '@/components/home/statistics/AthleteAvatar';
 import { AthleteDataForm } from '../AthleteDataForm';
 import { ProgressDashboard } from '../ProgressDashboard';
 
@@ -49,6 +50,11 @@ export const DetailView: React.FC<DetailViewProps> = ({
         <Button variant="ghost" size="icon" onClick={onBack} className={styles.backButton}>
           <ArrowLeft className={styles.backIcon} />
         </Button>
+        <AthleteAvatar
+          name={selectedAthlete.name}
+          photoUrl={selectedAthlete.photo_url || selectedAthlete.image_url}
+          size="lg"
+        />
         <div className={styles.titleGroup}>
           <h2 className={styles.title}>
             {TRAINING_CENTERS_STRINGS.ATHLETE_DETAILS}

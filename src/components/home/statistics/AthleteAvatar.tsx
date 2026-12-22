@@ -6,6 +6,7 @@ import styles from './StatisticsCards.module.css';
 interface AthleteAvatarProps {
   name: string;
   photoUrl?: string | null;
+  size?: 'sm' | 'md' | 'lg';
 }
 
 const AVATAR_GRADIENTS = [
@@ -31,13 +32,23 @@ function getGradientForName(name: string): string {
   return AVATAR_GRADIENTS[Math.abs(hash) % AVATAR_GRADIENTS.length];
 }
 
-export const AthleteAvatar: React.FC<AthleteAvatarProps> = ({ name, photoUrl }) => {
+export const AthleteAvatar: React.FC<AthleteAvatarProps> = ({
+  name,
+  photoUrl,
+  size = 'md',
+}) => {
   const [imgError, setImgError] = useState(false);
   const showImage = Boolean(photoUrl && !imgError);
+  const sizeClass =
+    size === 'sm'
+      ? styles.avatarRingSm
+      : size === 'lg'
+        ? styles.avatarRingLg
+        : styles.avatarRing;
 
   return (
     <div
-      className={styles.avatarRing}
+      className={sizeClass}
       style={showImage ? undefined : { background: getGradientForName(name) }}
       title={name}
     >
