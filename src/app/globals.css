@@ -230,20 +230,105 @@
     --sidebar-accent-foreground: 0 0% 98%;
     --sidebar-border: 170 28% 20%;
     --sidebar-ring: 168 80% 42%;
-    --navbar-bg: hsl(166 48% 10% / 0.94);
-    --navbar-text-color: hsl(165 25% 95%);
-    --navbar-glow: rgba(16, 217, 176, 0.34);
-    --sidebar-bg: hsl(166 50% 8% / 0.96);
-    --sidebar-text-color: hsl(165 22% 92%);
-    --sidebar-glow: rgba(16, 217, 176, 0.28);
-    --footer-bg: hsl(166 48% 10% / 0.94);
-    --footer-text-color: hsl(165 20% 72%);
-    --stadium-overlay-top: rgba(6, 40, 34, 0.56);
-    --stadium-overlay-bottom: rgba(4, 24, 21, 0.72);
-    --glass-card-bg: rgba(10, 44, 38, 0.62);
-    --glass-card-border: rgba(52, 211, 153, 0.28);
-    --glass-card-text: #ecfdf5;
   }
+}
+
+/* ============================================================
+   Temas de Ambiente (fora de @layer para garantir prioridade
+   e nunca serem removidos pelo Tailwind/Turbopack)
+   ============================================================ */
+html[data-theme="light"] {
+  --navbar-bg: rgba(255, 255, 255, 0.96);
+  --navbar-text-color: #0f172a;
+  --navbar-glow: rgba(0, 158, 143, 0.16);
+  --sidebar-bg: rgba(248, 250, 252, 0.98);
+  --sidebar-text-color: #1e293b;
+  --sidebar-glow: rgba(0, 158, 143, 0.14);
+  --footer-bg: rgba(255, 255, 255, 0.96);
+  --footer-text-color: #334155;
+  --footer-glow: rgba(15, 23, 42, 0.08);
+  --stadium-overlay-top: rgba(241, 245, 249, 0.62);
+  --stadium-overlay-bottom: rgba(226, 232, 240, 0.72);
+  --glass-card-bg: rgba(255, 255, 255, 0.78);
+  --glass-card-border: rgba(15, 23, 42, 0.12);
+  --glass-card-text: #0f172a;
+}
+
+html[data-theme="dark"] {
+  --navbar-bg: rgba(15, 19, 28, 0.95);
+  --navbar-text-color: #f8fafc;
+  --navbar-glow: rgba(0, 199, 168, 0.2);
+  --sidebar-bg: rgba(12, 16, 24, 0.97);
+  --sidebar-text-color: #e2e8f0;
+  --sidebar-glow: rgba(0, 199, 168, 0.16);
+  --footer-bg: rgba(15, 19, 28, 0.95);
+  --footer-text-color: #cbd5e1;
+  --footer-glow: rgba(0, 199, 168, 0.14);
+  --stadium-overlay-top: rgba(6, 10, 18, 0.5);
+  --stadium-overlay-bottom: rgba(6, 10, 18, 0.64);
+  --glass-card-bg: rgba(16, 26, 36, 0.58);
+  --glass-card-border: rgba(255, 255, 255, 0.14);
+  --glass-card-text: #ffffff;
+}
+
+html[data-theme="purple"],
+html.theme-purple {
+  --primary: 258 90% 66%;
+  --accent: 274 75% 58%;
+  --navbar-bg: rgba(59, 20, 118, 0.95);
+  --navbar-text-color: #f5f3ff;
+  --navbar-glow: rgba(168, 85, 247, 0.45);
+  --sidebar-bg: rgba(44, 14, 92, 0.97);
+  --sidebar-text-color: #ede9fe;
+  --sidebar-glow: rgba(168, 85, 247, 0.4);
+  --footer-bg: rgba(59, 20, 118, 0.95);
+  --footer-text-color: #ddd6fe;
+  --footer-glow: rgba(168, 85, 247, 0.35);
+  --stadium-overlay-top: rgba(59, 7, 100, 0.52);
+  --stadium-overlay-bottom: rgba(30, 8, 66, 0.7);
+  --glass-card-bg: rgba(52, 20, 96, 0.62);
+  --glass-card-border: rgba(192, 132, 252, 0.34);
+  --glass-card-text: #f5f3ff;
+}
+
+html[data-theme="blue"],
+html.theme-blue {
+  --primary: 217 91% 60%;
+  --accent: 199 89% 48%;
+  --navbar-bg: rgba(15, 48, 104, 0.95);
+  --navbar-text-color: #eff6ff;
+  --navbar-glow: rgba(59, 130, 246, 0.45);
+  --sidebar-bg: rgba(11, 36, 82, 0.97);
+  --sidebar-text-color: #dbeafe;
+  --sidebar-glow: rgba(59, 130, 246, 0.4);
+  --footer-bg: rgba(15, 48, 104, 0.95);
+  --footer-text-color: #bfdbfe;
+  --footer-glow: rgba(59, 130, 246, 0.35);
+  --stadium-overlay-top: rgba(12, 42, 102, 0.52);
+  --stadium-overlay-bottom: rgba(8, 24, 64, 0.7);
+  --glass-card-bg: rgba(15, 40, 88, 0.62);
+  --glass-card-border: rgba(96, 165, 250, 0.34);
+  --glass-card-text: #eff6ff;
+}
+
+html[data-theme="green"],
+html.theme-green {
+  --primary: 160 84% 39%;
+  --accent: 168 76% 42%;
+  --navbar-bg: rgba(6, 78, 59, 0.95);
+  --navbar-text-color: #ecfdf5;
+  --navbar-glow: rgba(16, 185, 129, 0.45);
+  --sidebar-bg: rgba(4, 59, 45, 0.97);
+  --sidebar-text-color: #d1fae5;
+  --sidebar-glow: rgba(16, 185, 129, 0.4);
+  --footer-bg: rgba(6, 78, 59, 0.95);
+  --footer-text-color: #a7f3d0;
+  --footer-glow: rgba(16, 185, 129, 0.35);
+  --stadium-overlay-top: rgba(6, 78, 59, 0.5);
+  --stadium-overlay-bottom: rgba(4, 47, 38, 0.7);
+  --glass-card-bg: rgba(6, 64, 50, 0.62);
+  --glass-card-border: rgba(52, 211, 153, 0.34);
+  --glass-card-text: #ecfdf5;
 }
 
 @layer base {
