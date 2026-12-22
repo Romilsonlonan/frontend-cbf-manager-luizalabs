@@ -1073,6 +1073,46 @@ export const syncAllClubsPlayers = async (
   return response.json();
 };
 
+export interface EnrichClubPhotosResponse {
+  message: string;
+  club_id: number;
+  club_name: string;
+  mode: 'free' | 'premium' | string;
+  total_athletes_checked: number;
+  already_had_photo: number;
+  photos_found: number;
+  not_found: number;
+  rows_updated: number;
+  rate_limited?: boolean;
+}
+
+export const enrichClubPhotos = async (
+  clubId: number,
+  options?: { season?: number; force?: boolean },
+  token?: string | null
+): Promise<EnrichClubPhotosResponse> => {
+  const url = new URL(`${API_URL}/clubs/${clubId}/enrich-photos`);
+  if (options?.season !== undefined) {
+    url.searchParams.set('season', String(options.season));
+  }
+  if (options?.force) {
+    url.searchParams.set('force', 'true');
+  }
+  const headers: Record<string, string> = {};
+  if (token) {
+    headers['Authorization'] = `Bearer ${token}`;
+  }
+  const response = await fetch(url.toString(), {
+    method: 'POST',
+    headers,
+  });
+  if (!response.ok) {
+    const errorBody = await response.json().catch(() => ({ detail: 'Erro ao buscar fotos na TheSportsDB' }));
+    throw new Error(errorBody.detail || 'Erro ao buscar fotos na TheSportsDB');
+  }
+  return response.json();
+};
+
 export interface SeasonSyncStatusItem {
   season: number;
   status: 'completed' | 'current' | 'upcoming' | string;

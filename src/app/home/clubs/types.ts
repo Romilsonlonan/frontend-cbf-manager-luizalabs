@@ -11,6 +11,7 @@ export interface ClubsViewProps {
   isSyncingEspn: boolean;
   isSyncingPlayers: boolean;
   syncingSeason: number | null;
+  enrichingPhotosClubId: number | null;
   clubModalOpen: boolean;
   editModalOpen: boolean;
   clubToEdit: Club | null;
@@ -19,6 +20,7 @@ export interface ClubsViewProps {
   onSetClubToEdit: (club: Club | null) => void;
   onDeleteClub: (clubId: number, clubName: string) => Promise<void>;
   onScrapePlayers: (clubId: number, clubName: string) => Promise<void>;
+  onEnrichClubPhotos: (clubId: number, clubName: string) => Promise<void>;
   onSyncAllEspnClubs: () => Promise<void>;
   onSyncAllPlayers: (season?: number) => Promise<void>;
   onFetchClubs: () => Promise<void>;

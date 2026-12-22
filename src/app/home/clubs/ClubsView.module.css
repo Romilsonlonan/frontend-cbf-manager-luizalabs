@@ -1,17 +1,21 @@
 .container {
-  @apply w-full max-w-7xl mx-auto px-4 md:px-8 space-y-6 flex flex-col items-center;
+  @apply w-full max-w-7xl mx-auto px-0 sm:px-4 md:px-8 space-y-6 flex flex-col items-stretch;
 }
 
 .header {
-  @apply w-full flex flex-col sm:flex-row justify-between items-center gap-4;
+  @apply w-full flex flex-col sm:flex-row justify-between items-stretch sm:items-center gap-4;
 }
 
 .title {
-  @apply text-3xl font-bold text-white;
+  @apply text-2xl sm:text-3xl font-bold text-white text-center sm:text-left;
 }
 
 .headerActions {
-  @apply flex gap-2;
+  @apply flex flex-col sm:flex-row gap-2 w-full sm:w-auto;
+}
+
+.headerActions > * {
+  @apply w-full sm:w-auto;
 }
 
 .loadingWrapper {
@@ -47,11 +51,11 @@
 }
 
 .cardContent {
-  @apply p-6;
+  @apply p-4 sm:p-6;
 }
 
 .cardHeader {
-  @apply flex items-center space-x-4 mb-4;
+  @apply flex flex-wrap items-center gap-3 mb-4;
 }
 
 .shieldImage {
@@ -67,11 +71,11 @@
 }
 
 .clubInfoMain {
-  @apply flex items-center justify-between w-full;
+  @apply flex flex-1 min-w-0 items-center justify-between gap-2;
 }
 
 .clubName {
-  @apply font-semibold text-lg text-white;
+  @apply font-semibold text-lg text-white break-words;
 }
 
 .actionButtons {
@@ -95,9 +99,13 @@
 }
 
 .footer {
-  @apply mt-4 pt-4 border-t;
+  @apply mt-4 pt-4 border-t border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-2;
 }
 
 .scrapeButton {
   @apply w-full;
+}
+
+.photosButton {
+  @apply w-full border-emerald-500/30 text-emerald-200 hover:bg-emerald-500/15 hover:text-emerald-100;
 }

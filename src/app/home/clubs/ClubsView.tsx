@@ -1,12 +1,19 @@
 'use client'
 
 import React from 'react'
+import dynamic from 'next/dynamic'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
-import { AddClubModal } from '@/components/home/clubs/add-club-modal/add-club-modal'
-import { EditClubModal } from '@/components/home/clubs/edit-club-modal/edit-club-modal'
+const AddClubModal = dynamic(
+  () => import('@/components/home/clubs/add-club-modal/add-club-modal').then((m) => m.AddClubModal),
+  { ssr: false }
+)
+const EditClubModal = dynamic(
+  () => import('@/components/home/clubs/edit-club-modal/edit-club-modal').then((m) => m.EditClubModal),
+  { ssr: false }
+)
 import { SeasonSyncPanel } from '@/components/home/clubs/season-sync-panel/SeasonSyncPanel'
-import { Plus, Users, Calendar, Trophy, Building, Search, Building2, Pencil, Trash2, RefreshCw } from 'lucide-react'
+import { Plus, Users, Calendar, Trophy, Building, Search, Building2, Pencil, Trash2, RefreshCw, Camera } from 'lucide-react'
 import { resolveClubImageUrl } from '@/lib/api'
 import { CLUBS_CONSTANTS } from './constants'
 import { ClubsViewProps } from './types'
@@ -20,6 +27,7 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
   isSyncingEspn,
   isSyncingPlayers,
   syncingSeason,
+  enrichingPhotosClubId,
   clubModalOpen,
   editModalOpen,
   clubToEdit,
@@ -28,6 +36,7 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
   onSetClubToEdit,
   onDeleteClub,
   onScrapePlayers,
+  onEnrichClubPhotos,
   onSyncAllEspnClubs,
   onSyncAllPlayers,
   onFetchClubs,
@@ -153,11 +162,22 @@ export const ClubsView: React.FC<ClubsViewProps> = ({
                     size="sm"
                     className={styles.scrapeButton}
                     onClick={() => onScrapePlayers(club.id, club.name)}
-                    disabled={!club.espn_url}
+                    disabled={!club.espn_url || enrichingPhotosClubId !== null}
                     title={!club.espn_url ? "Adicione a URL da ESPN para este clube para raspar jogadores" : `Raspar jogadores de ${club.name}`}
                   >
                     <Search className="mr-2 h-4 w-4" />
                     Raspar Jogadores
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className={styles.photosButton}
+                    onClick={() => onEnrichClubPhotos(club.id, club.name)}
+                    disabled={enrichingPhotosClubId !== null || isSyncingPlayers}
+                    title={`Buscar fotos dos atletas de ${club.name} na TheSportsDB`}
+                  >
+                    <Camera className={`mr-2 h-4 w-4 ${enrichingPhotosClubId === club.id ? 'animate-pulse' : ''}`} />
+                    {enrichingPhotosClubId === club.id ? 'Buscando...' : 'Buscar Fotos'}
                   </Button>
                 </div>
               </CardContent>
