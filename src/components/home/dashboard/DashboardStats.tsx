@@ -33,7 +33,7 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({
             <UsersRound className={styles.iconAmber} />
           </CardHeader>
           <CardContent className={styles.cardBody}>
-            <div className={styles.statValue}>{totalAthletes ?? 0}</div>
+            <div className={styles.statValue}>{totalAthletes ?? '—'}</div>
             <p className={styles.statSubtitle}>{HOME_STRINGS.ATHLETES_SUBTITLE}</p>
             <Button asChild size="sm" variant="ghost" className={styles.actionButton}>
               <Link href="/home/athletes">{HOME_STRINGS.VIEW_ATHLETES}</Link>
@@ -47,7 +47,7 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({
             <Shield className={styles.iconAmber} />
           </CardHeader>
           <CardContent className={styles.cardBody}>
-            <div className={styles.statValue}>{totalClubs ?? 0}</div>
+            <div className={styles.statValue}>{totalClubs ?? '—'}</div>
             <p className={styles.statSubtitle}>{HOME_STRINGS.CLUBS_SUBTITLE}</p>
             <Button asChild size="sm" variant="ghost" className={styles.actionButton}>
               <Link href="/home/clubs">{HOME_STRINGS.VIEW_CLUBS}</Link>
@@ -75,7 +75,7 @@ export const DashboardStats: React.FC<DashboardStatsProps> = ({
             <Building2 className={styles.iconEmerald} />
           </CardHeader>
           <CardContent className={styles.cardBody}>
-            <div className={styles.statValue}>{totalAppointmentsToday ?? 0}</div>
+            <div className={styles.statValue}>{totalAppointmentsToday ?? '—'}</div>
             <p className={styles.statSubtitle}>{HOME_STRINGS.TRAINING_CENTER_SUBTITLE}</p>
             <Button asChild size="sm" variant="ghost" className={styles.actionButton}>
               <Link href="/home/training-centers">{HOME_STRINGS.VIEW_TRAINING_CENTER}</Link>
